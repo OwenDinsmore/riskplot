@@ -1,8 +1,3 @@
----
-title: Advanced Features
-layout: default
----
-
 # Advanced Features
 
 Unlock the full potential of RiskPlot with these advanced techniques and features.

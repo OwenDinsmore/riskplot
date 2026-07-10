@@ -1,271 +1,335 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RiskPlot - Professional Risk Visualization for Python</title>
-    <meta name="description" content="Production-ready Python package for financial risk analysis and visualization. Built for risk managers, quantitative analysts, and financial researchers.">
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://owendinsmore.github.io/riskplot/">
-    <meta property="og:title" content="RiskPlot - Professional Risk Visualization for Python">
-    <meta property="og:description" content="Production-ready Python package for financial risk analysis and visualization.">
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://owendinsmore.github.io/riskplot/">
-    <meta property="twitter:title" content="RiskPlot - Professional Risk Visualization for Python">
-    <meta property="twitter:description" content="Production-ready Python package for financial risk analysis and visualization.">
-
-    <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>riskplot — risk visualization and mapping for Python</title>
+  <meta name="description" content="A Python library for risk visualization and mapping: charts, country-code reconciliation, and choropleth maps from pandas and numpy inputs.">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1a1a1a;
+      --muted: #5c6670;
+      --border: #e3e6ea;
+      --card: #f7f8fa;
+      --accent: #7a1f2b;
+      --code-bg: #f2f3f5;
+      --link: #7a1f2b;
+      --maxw: 880px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14171a;
+        --fg: #e7e9ec;
+        --muted: #9aa4ae;
+        --border: #2a2f35;
+        --card: #1b1f24;
+        --accent: #e0808d;
+        --code-bg: #1f242a;
+        --link: #e0808d;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      position: sticky; top: 0;
+      background: var(--bg);
+      z-index: 10;
+    }
+    header .wrap { display: flex; align-items: baseline; gap: 20px; }
+    .brand { font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
+    .brand .v { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
+    nav { margin-left: auto; display: flex; gap: 18px; font-size: 14px; }
+    nav a { color: var(--muted); }
+    nav a:hover { color: var(--fg); text-decoration: none; }
+    h1 { font-size: 30px; line-height: 1.25; letter-spacing: -0.02em; margin: 40px 0 10px; }
+    h2 { font-size: 21px; letter-spacing: -0.01em; margin: 46px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    h3 { font-size: 16px; margin: 26px 0 6px; }
+    p { margin: 12px 0; }
+    .lead { font-size: 18px; color: var(--muted); max-width: 62ch; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; }
+    .install {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 22px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+    }
+    .install .prompt { color: var(--muted); user-select: none; }
+    .install button {
+      margin-left: auto;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .install button:hover { color: var(--fg); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+    .badges a { display: inline-block; }
+    .badges img { display: block; height: 20px; }
+    figure { margin: 20px 0; }
+    figure img {
+      width: 100%; height: auto; display: block;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .cols h3 { margin-top: 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+    .gallery figure { margin: 0; }
+    ul.tight { margin: 10px 0; padding-left: 22px; }
+    ul.tight li { margin: 4px 0; }
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 60px;
+      padding: 28px 0 48px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+    .note { color: var(--muted); font-size: 14px; }
+    @media (max-width: 640px) {
+      .cols, .gallery { grid-template-columns: 1fr; }
+      nav { gap: 12px; }
+      nav a.hide-sm { display: none; }
+    }
+  </style>
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-brand">
-                <i class="fas fa-chart-line"></i>
-                <span>RiskPlot</span>
-            </div>
-            <ul class="nav-menu">
-                <li><a href="#home" class="nav-link active">Home</a></li>
-                <li><a href="#features" class="nav-link">Features</a></li>
-                <li><a href="#gallery" class="nav-link">Gallery</a></li>
-                <li><a href="#getting-started" class="nav-link">Get Started</a></li>
-                <li><a href="examples/" class="nav-link">Examples</a></li>
-                <li><a href="https://github.com/OwenDinsmore/riskplot" class="nav-link" target="_blank">
-                    <i class="fab fa-github"></i> GitHub
-                </a></li>
-            </ul>
-            <div class="hamburger">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-        </div>
-    </nav>
+  <header>
+    <div class="wrap">
+      <span class="brand">riskplot<span class="v">v0.4</span></span>
+      <nav>
+        <a href="#install">Install</a>
+        <a href="#countries">Countries</a>
+        <a href="#maps">Maps</a>
+        <a href="#gallery" class="hide-sm">Gallery</a>
+        <a href="https://github.com/OwenDinsmore/riskplot">GitHub</a>
+      </nav>
+    </div>
+  </header>
 
-    <!-- Hero Section -->
-    <section id="home" class="hero">
-        <div class="container">
-            <div class="hero-content">
-                <h1 class="hero-title">
-                    Professional Risk Visualization
-                    <span class="highlight">for Python</span>
-                </h1>
-                <p class="hero-subtitle">
-                    Production-ready package for financial risk analysis and visualization.
-                    Built for risk managers, quantitative analysts, and financial researchers
-                    who need clear, accurate, and publication-quality charts.
-                </p>
-                <div class="hero-buttons">
-                    <a href="#getting-started" class="btn btn-primary">
-                        <i class="fas fa-rocket"></i> Get Started
-                    </a>
-                    <a href="#gallery" class="btn btn-secondary">
-                        <i class="fas fa-images"></i> View Gallery
-                    </a>
-                </div>
-                <div class="install-code">
-                    <code>pip install riskplot</code>
-                    <button class="copy-btn" onclick="copyToClipboard('pip install riskplot')">
-                        <i class="fas fa-copy"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
+  <main class="wrap">
+    <h1>Risk visualization and mapping for Python</h1>
+    <p class="lead">
+      riskplot renders charts and maps from ordinary pandas and numpy inputs.
+      It is a plotting library — matplotlib by default, optional plotly for
+      interactive output — and it stays out of the analysis itself.
+    </p>
+
+    <div class="badges">
+      <a href="https://pypi.org/project/riskplot/"><img src="https://img.shields.io/pypi/v/riskplot.svg?color=7a1f2b" alt="PyPI version"></a>
+      <a href="https://github.com/OwenDinsmore/riskplot/actions"><img src="https://github.com/OwenDinsmore/riskplot/workflows/Tests/badge.svg" alt="Tests"></a>
+      <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT"></a>
+      <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10--3.13-blue.svg" alt="Python 3.10-3.13"></a>
+    </div>
+
+    <section id="install">
+      <h2>Install</h2>
+      <div class="install">
+        <span class="prompt">$</span>
+        <span id="install-cmd">pip install riskplot</span>
+        <button onclick="navigator.clipboard&amp;&amp;navigator.clipboard.writeText('pip install riskplot')">copy</button>
+      </div>
+      <p>
+        The core install covers the charts, the country resolver, and basic
+        choropleths — no heavyweight geospatial stack required, because a
+        simplified world geometry ships with the package. Optional features live
+        behind extras:
+      </p>
+      <pre><code>pip install 'riskplot[geo]'       # geopandas / shapely / pyproj
+pip install 'riskplot[plotly]'    # interactive backends
+pip install 'riskplot[spatial]'   # libpysal / esda (spatial autocorrelation)
+pip install 'riskplot[ml]'        # scikit-learn metrics
+pip install 'riskplot[all]'       # everything</code></pre>
+      <p class="note">
+        Heavy dependencies are imported lazily and raise a clear error naming the
+        extra to install. Nothing reaches out to the network at import or render time.
+      </p>
     </section>
 
-    <!-- Features Section -->
-    <section id="features" class="features">
-        <div class="container">
-            <h2 class="section-title">Comprehensive Risk Analysis Tools</h2>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-chart-area"></i>
-                    </div>
-                    <h3>Distribution Analysis</h3>
-                    <p>Ridge plots and density comparisons for return distribution analysis across portfolios and asset classes.</p>
-                    <a href="features/ridge-plots.html" class="feature-link">Learn More →</a>
-                </div>
+    <section id="countries">
+      <h2>Country-code reconciliation</h2>
+      <p>
+        Country fields arrive as inconsistent free text or mixed code systems:
+        <code>Ivory Coast</code> vs <code>Côte d'Ivoire</code>,
+        <code>Burma</code> vs <code>Myanmar</code>, <code>UK</code> /
+        <code>GB</code> / <code>United Kingdom</code>. Aggregation and mapping
+        break silently when these do not reconcile.
+      </p>
+      <p>
+        <code>CountryResolver</code> resolves them to ISO&nbsp;3166 codes and
+        records how it did it. Every result carries a confidence score and a
+        method, so you can audit each match instead of trusting it blindly.
+      </p>
+      <pre><code>from riskplot.geo import CountryResolver, to_iso3, normalize_countries
 
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-th"></i>
-                    </div>
-                    <h3>Correlation Analysis</h3>
-                    <p>Heatmaps and correlation matrices with advanced styling for risk exposure visualization.</p>
-                    <a href="features/heatmaps.html" class="feature-link">Learn More →</a>
-                </div>
+to_iso3("Ivory Coast")   # 'CIV'
+to_iso3("Burma")         # 'MMR'
+to_iso3("UK")            # 'GBR'
 
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-chart-bar"></i>
-                    </div>
-                    <h3>Attribution Analysis</h3>
-                    <p>Waterfall charts for P&L attribution, risk decomposition, and factor analysis.</p>
-                    <a href="features/waterfall.html" class="feature-link">Learn More →</a>
-                </div>
+resolver = CountryResolver()
+audit = resolver.resolve_series(df["country"])
+review = audit[audit["confidence"] &lt; 1.0]      # everything worth a second look
 
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-chart-line"></i>
-                    </div>
-                    <h3>Risk Monitoring</h3>
-                    <p>Time series VaR tracking, drawdown analysis, and rolling risk metrics.</p>
-                    <a href="features/timeseries.html" class="feature-link">Learn More →</a>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
-                    <h3>Risk Assessment</h3>
-                    <p>Risk matrices for probability vs impact analysis and scenario assessment.</p>
-                    <a href="features/risk-matrix.html" class="feature-link">Learn More →</a>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-globe"></i>
-                    </div>
-                    <h3>Geographic Analysis</h3>
-                    <p>Country risk visualization and geographic risk distribution mapping.</p>
-                    <a href="features/geographic.html" class="feature-link">Learn More →</a>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-project-diagram"></i>
-                    </div>
-                    <h3>Network Analysis</h3>
-                    <p>Financial network visualization for interconnectedness and systemic risk analysis.</p>
-                    <a href="features/network.html" class="feature-link">Learn More →</a>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-cube"></i>
-                    </div>
-                    <h3>Surface Plots</h3>
-                    <p>3D risk landscapes and optimization surfaces for advanced risk modeling.</p>
-                    <a href="features/surface.html" class="feature-link">Learn More →</a>
-                </div>
-            </div>
+df = normalize_countries(df, "country")          # append iso_a3, confidence, ...</code></pre>
+      <div class="cols">
+        <div class="card">
+          <h3>Handles the awkward cases</h3>
+          <ul class="tight">
+            <li>Aliases, exonyms, and abbreviations</li>
+            <li>Historical names honoured for an <code>as_at</code> date, flagged when outdated</li>
+            <li>Genuinely ambiguous input (bare <code>Congo</code>, <code>Korea</code>) surfaced with candidates rather than guessed</li>
+            <li>Fuzzy matching for typos, above a configurable threshold</li>
+          </ul>
         </div>
+        <div class="card">
+          <h3>Resolution order</h3>
+          <ul class="tight">
+            <li>Normalize (casefold, strip diacritics/punctuation)</li>
+            <li>Exact ISO code (alpha-2 / alpha-3 / numeric)</li>
+            <li>Curated alias &amp; historical-name table</li>
+            <li>Official / common name via pycountry</li>
+            <li>Fuzzy match, else left unmatched</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
-    <!-- Gallery Section -->
-    <section id="gallery" class="gallery-section">
-        <div class="container">
-            <h2 class="section-title">Visualization Gallery</h2>
-            <p class="section-subtitle">Professional-quality charts for every risk analysis need</p>
+    <section id="maps">
+      <h2>Choropleth maps</h2>
+      <p>
+        Pass raw country names straight to <code>choropleth</code> — it resolves
+        them, bins the values, and draws from the bundled geometry. No geopandas
+        install needed for country-level maps.
+      </p>
+      <pre><code>import pandas as pd
+from riskplot.geo import choropleth
 
-            <div class="gallery-filter">
-                <button class="filter-btn active" data-filter="all">All</button>
-                <button class="filter-btn" data-filter="distributions">Distributions</button>
-                <button class="filter-btn" data-filter="risk">Risk Analysis</button>
-                <button class="filter-btn" data-filter="timeseries">Time Series</button>
-                <button class="filter-btn" data-filter="advanced">Advanced</button>
-            </div>
+data = pd.DataFrame({
+    "country": ["United States", "Brazil", "Germany", "Ivory Coast", "UK"],
+    "risk": [22, 55, 20, 70, 25],
+})
 
-            <div class="gallery-grid" id="galleryGrid">
-                <!-- Gallery items will be loaded by JavaScript -->
-            </div>
-        </div>
+ax = choropleth(data, location="country", value="risk", scheme="quantiles")</code></pre>
+      <figure>
+        <img src="assets/images/choropleth_country_risk.png" alt="World choropleth of country risk scores">
+        <figcaption>
+          Country risk scores rendered with the matplotlib backend. Input used
+          plain country names; the resolver mapped them to ISO codes before drawing.
+        </figcaption>
+      </figure>
     </section>
 
-    <!-- Getting Started Section -->
-    <section id="getting-started" class="getting-started">
-        <div class="container">
-            <h2 class="section-title">Get Started in Minutes</h2>
-            <div class="steps-grid">
-                <div class="step">
-                    <div class="step-number">1</div>
-                    <h3>Install</h3>
-                    <div class="code-block">
-                        <code>pip install riskplot</code>
-                    </div>
-                </div>
+    <section id="charts">
+      <h2>Charts</h2>
+      <p>
+        The chart plotters from earlier releases are still here, now under
+        <code>riskplot.charts</code> and re-exported at the top level:
+      </p>
+      <pre><code>import riskplot as rp
 
-                <div class="step">
-                    <div class="step-number">2</div>
-                    <h3>Import</h3>
-                    <div class="code-block">
-                        <code>import riskplot<br>import pandas as pd</code>
-                    </div>
-                </div>
-
-                <div class="step">
-                    <div class="step-number">3</div>
-                    <h3>Visualize</h3>
-                    <div class="code-block">
-                        <code>fig, ax = riskplot.ridge_plot(<br>&nbsp;&nbsp;data, 'category', 'values'<br>)</code>
-                    </div>
-                </div>
-            </div>
-
-            <div class="cta-section">
-                <a href="examples/" class="btn btn-primary btn-large">
-                    <i class="fas fa-code"></i> View Full Examples
-                </a>
-                <a href="https://github.com/OwenDinsmore/riskplot" class="btn btn-secondary btn-large" target="_blank">
-                    <i class="fab fa-github"></i> View on GitHub
-                </a>
-            </div>
-        </div>
+rp.ridge_plot(data, "category", "returns")
+rp.correlation_heatmap(returns)
+rp.risk_attribution_waterfall(data, "factor", "contribution")
+rp.risk_matrix(data, "probability", "impact", "label")</code></pre>
     </section>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <h3>RiskPlot</h3>
-                    <p>Professional risk visualization for Python</p>
-                    <div class="social-links">
-                        <a href="https://github.com/OwenDinsmore/riskplot" target="_blank">
-                            <i class="fab fa-github"></i>
-                        </a>
-                        <a href="https://pypi.org/project/riskplot/" target="_blank">
-                            <i class="fas fa-cube"></i>
-                        </a>
-                    </div>
-                </div>
+    <section id="gallery">
+      <h2>Gallery</h2>
+      <div class="gallery">
+        <figure>
+          <img src="assets/images/ridge_plot_sectors.png" alt="Ridge plot across sectors">
+          <figcaption>Ridge plot — distribution comparison across categories.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/images/heatmap_correlations.png" alt="Correlation heatmap">
+          <figcaption>Correlation heatmap.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/images/waterfall_attribution.png" alt="Waterfall attribution chart">
+          <figcaption>Waterfall — risk attribution / P&amp;L decomposition.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/images/timeseries_example.png" alt="Time series risk chart">
+          <figcaption>Time series — rolling risk and drawdown.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/images/risk_matrix_example.png" alt="Risk matrix">
+          <figcaption>Risk matrix — probability versus impact.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/images/drawdown_example.png" alt="Drawdown chart">
+          <figcaption>Drawdown analysis.</figcaption>
+        </figure>
+      </div>
+    </section>
 
-                <div class="footer-section">
-                    <h4>Documentation</h4>
-                    <ul>
-                        <li><a href="examples/">Getting Started</a></li>
-                        <li><a href="examples/">Examples</a></li>
-                        <li><a href="https://github.com/OwenDinsmore/riskplot">API Reference</a></li>
-                    </ul>
-                </div>
+    <section id="more">
+      <h2>Docs &amp; source</h2>
+      <ul class="tight">
+        <li><a href="https://github.com/OwenDinsmore/riskplot">Source on GitHub</a></li>
+        <li><a href="https://github.com/OwenDinsmore/riskplot/blob/main/docs/guides/migration-0.4.md">Migrating to 0.4</a></li>
+        <li><a href="https://github.com/OwenDinsmore/riskplot/blob/main/docs/guides/getting-started.md">Getting started</a></li>
+        <li><a href="https://github.com/OwenDinsmore/riskplot/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://pypi.org/project/riskplot/">Package on PyPI</a></li>
+      </ul>
+      <p class="note">
+        Machine-learning diagnostic plots (<code>riskplot.ml</code>) and
+        geospatial ML tools (<code>riskplot.geo.ml</code>) are scaffolded with
+        typed, documented APIs and land in later releases.
+      </p>
+    </section>
+  </main>
 
-                <div class="footer-section">
-                    <h4>Community</h4>
-                    <ul>
-                        <li><a href="https://github.com/OwenDinsmore/riskplot/issues">Issues</a></li>
-                        <li><a href="https://github.com/OwenDinsmore/riskplot/discussions">Discussions</a></li>
-                        <li><a href="https://github.com/OwenDinsmore/riskplot">Contributing</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-section">
-                    <h4>License</h4>
-                    <p>MIT License</p>
-                    <p>&copy; 2024 RiskPlot Contributors</p>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <script src="assets/js/main.js"></script>
+  <footer>
+    <div class="wrap">
+      <span>riskplot — MIT licensed</span>
+      <a href="https://github.com/OwenDinsmore/riskplot">GitHub</a>
+      <a href="https://pypi.org/project/riskplot/">PyPI</a>
+      <a href="https://github.com/OwenDinsmore/riskplot/issues">Issues</a>
+    </div>
+  </footer>
 </body>
 </html>
