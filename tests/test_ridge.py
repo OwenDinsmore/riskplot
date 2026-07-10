@@ -2,11 +2,11 @@
 Tests for ridge plot functionality.
 """
 
-import pytest
-import pandas as pd
-import numpy as np
 import matplotlib.pyplot as plt
-from riskplot.ridge import ridge_plot, _sort_rating_strings
+import pandas as pd
+import pytest
+
+from riskplot.ridge import _sort_rating_strings, ridge_plot
 
 
 class TestRidgePlot:

@@ -1,14 +1,18 @@
 """Tests for core functionality and existing visualizations."""
 
-import pytest
-import pandas as pd
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import pytest
+
 from riskplot import (
-    ridge_plot, correlation_heatmap, risk_matrix,
-    pnl_waterfall, rolling_risk_metrics
+    correlation_heatmap,
+    pnl_waterfall,
+    ridge_plot,
+    risk_matrix,
+    rolling_risk_metrics,
 )
-from riskplot.base import PlotConfig, ColorScheme, RiskVisualization
+from riskplot.base import ColorScheme, PlotConfig, RiskVisualization
 
 
 class TestRidgePlots:
@@ -352,7 +356,7 @@ class TestIntegration:
 
     def test_config_consistency(self):
         """Test that configuration is consistently applied."""
-        config = PlotConfig(figsize=(8, 6), colormap='plasma')
+        _config = PlotConfig(figsize=(8, 6), colormap='plasma')
 
         # Create data with multiple values per category to avoid KDE issues
         data = pd.DataFrame({

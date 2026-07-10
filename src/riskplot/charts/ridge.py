@@ -2,23 +2,24 @@
 Ridge plot functionality for categorical data visualization.
 """
 
+from typing import Dict, List, Optional, Tuple, Union
+
+import matplotlib.cm as cm
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-import matplotlib.cm as cm
 from matplotlib import colors
 from scipy.stats import gaussian_kde
-from typing import Dict, List, Optional, Tuple, Union
 
 
 def ridge_plot(
     data: pd.DataFrame,
     category_col: str,
     value_col: str,
-    group_col: Optional[str] = None,
-    category_order: Optional[List[str]] = None,
+    group_col: str | None = None,
+    category_order: list[str] | None = None,
     sort_by_mean: bool = True,
-    figsize: Tuple[int, int] = (10, 6),
+    figsize: tuple[int, int] = (10, 6),
     y_spacing: float = 0.8,
     group_offset: float = 0.2,
     colormap1: str = 'plasma',
@@ -28,7 +29,7 @@ def ridge_plot(
     show_count: bool = True,
     alpha: float = 0.7,
     **kwargs
-) -> Tuple[plt.Figure, plt.Axes]:
+) -> tuple[plt.Figure, plt.Axes]:
     """
     Create ridge plots for categorical data.
 
@@ -110,7 +111,7 @@ def ridge_plot(
                 try:
                     sorted_values = _sort_rating_strings(unique_values)
                     value_mapping = {v: i+1 for i, v in enumerate(sorted_values)}
-                except:
+                except Exception:
                     # Fallback to alphabetical
                     sorted_values = sorted(unique_values)
                     value_mapping = {v: i+1 for i, v in enumerate(sorted_values)}
@@ -257,7 +258,7 @@ def ridge_plot(
     return fig, ax
 
 
-def _sort_rating_strings(values: List[str]) -> List[str]:
+def _sort_rating_strings(values: list[str]) -> list[str]:
     """Sort rating-like strings intelligently."""
 
     # Common rating patterns
@@ -282,7 +283,6 @@ def _sort_rating_strings(values: List[str]) -> List[str]:
     for pattern_name, pattern in rating_orders.items():
         if all(v in pattern for v in normalized):
             # Sort according to this pattern
-            value_to_norm = {orig: norm for orig, norm in zip(values, normalized)}
             norm_to_orig = {norm: orig for orig, norm in zip(values, normalized)}
 
             sorted_normalized = [v for v in pattern if v in normalized]

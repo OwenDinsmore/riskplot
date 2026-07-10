@@ -1,13 +1,14 @@
 """Tests for network visualization module."""
 
-import pytest
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
 from unittest.mock import patch
 
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import pytest
+
 try:
-    import networkx as nx
+    import networkx as nx  # noqa: F401
     HAS_NETWORKX = True
 except ImportError:
     HAS_NETWORKX = False

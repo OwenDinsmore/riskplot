@@ -1,10 +1,11 @@
 """Tests for surface visualization module."""
 
-import pytest
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
 from unittest.mock import patch
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import pytest
 
 try:
     import plotly.graph_objects as go
@@ -12,7 +13,7 @@ try:
 except ImportError:
     HAS_PLOTLY = False
 
-from riskplot.surface import SurfaceRiskPlot, CorrelationSurface, risk_landscape
+from riskplot.surface import CorrelationSurface, SurfaceRiskPlot, risk_landscape
 
 
 class TestSurfaceRiskPlot:
@@ -198,7 +199,7 @@ class TestCorrelationSurface:
         with patch('riskplot.surface.HAS_PLOTLY', False):
             with pytest.raises(ImportError):
                 from riskplot.surface import CorrelationSurface
-                surface = CorrelationSurface()
+                CorrelationSurface()
 
 
 class TestConvenienceFunctions:

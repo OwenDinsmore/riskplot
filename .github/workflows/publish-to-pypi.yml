@@ -25,9 +25,9 @@ jobs:
     - uses: actions/checkout@v4
 
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
-        python-version: '3.9'
+        python-version: '3.11'
 
     - name: Install dependencies
       run: |
@@ -59,9 +59,9 @@ jobs:
 
     - name: Create deployment summary
       run: |
-        echo "## 🚀 Deployment Summary" >> $GITHUB_STEP_SUMMARY
+        echo "## Deployment Summary" >> $GITHUB_STEP_SUMMARY
         echo "- **Package**: riskplot" >> $GITHUB_STEP_SUMMARY
-        echo "- **Version**: $(python setup.py --version)" >> $GITHUB_STEP_SUMMARY
+        echo "- **Version**: $(python -c 'import riskplot; print(riskplot.__version__)')" >> $GITHUB_STEP_SUMMARY
         if [[ "${{ github.event.inputs.environment }}" == "testpypi" || "${{ github.event_name }}" == "workflow_dispatch" ]]; then
           echo "- **Environment**: Test PyPI" >> $GITHUB_STEP_SUMMARY
           echo "- **URL**: https://test.pypi.org/project/riskplot/" >> $GITHUB_STEP_SUMMARY

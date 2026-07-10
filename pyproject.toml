@@ -4,44 +4,61 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "riskplot"
-version = "0.2.0"
-description = "A comprehensive visualization package for risk analysis with ridge plots, heatmaps, waterfall charts, and time series tools"
+version = "0.4.0"
+description = "Visualization and mapping tools for risk analysis: ridge plots, heatmaps, waterfall charts, time series, geospatial choropleths, and ML diagnostics"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [
-    {name = "Owen Dinsmore", email = "owen.dinsmore@example.com"}
+    {name = "Owen Dinsmore", email = "ocedinsmore@gmail.com"}
 ]
-keywords = ["visualization", "risk", "ridge plots", "heatmaps", "waterfall charts", "matplotlib", "pandas", "finance", "timeseries"]
+keywords = [
+    "visualization", "risk", "ridge plots", "heatmaps", "waterfall charts",
+    "matplotlib", "pandas", "finance", "insurance", "timeseries",
+    "geospatial", "choropleth", "country codes", "iso 3166", "machine learning",
+]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Financial and Insurance Industry",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Visualization",
+    "Topic :: Scientific/Engineering :: GIS",
     "Topic :: Office/Business :: Financial",
 ]
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 dependencies = [
     "matplotlib>=3.5.0",
     "pandas>=1.3.0",
     "numpy>=1.20.0",
     "scipy>=1.7.0",
-    "plotly>=5.0.0",
-    "networkx>=2.6.0",
+    "pycountry>=22.0.0",
+    "rapidfuzz>=3.0.0",
 ]
 
 [project.optional-dependencies]
+geo = ["geopandas>=0.12", "shapely>=2.0", "pyproj>=3.3"]
+spatial = ["libpysal>=4.7", "esda>=2.4"]
+ml = ["scikit-learn>=1.1"]
+plotly = ["plotly>=5.0.0"]
+network = ["networkx>=2.6.0"]
+all = [
+    "geopandas>=0.12", "shapely>=2.0", "pyproj>=3.3",
+    "libpysal>=4.7", "esda>=2.4",
+    "scikit-learn>=1.1",
+    "plotly>=5.0.0",
+    "networkx>=2.6.0",
+]
 dev = [
-    "pytest>=6.0",
+    "pytest>=7.0",
     "pytest-cov",
+    "ruff",
     "black",
-    "flake8",
     "mypy",
 ]
 
@@ -52,15 +69,43 @@ Repository = "https://github.com/OwenDinsmore/riskplot"
 "Bug Tracker" = "https://github.com/OwenDinsmore/riskplot/issues"
 
 [tool.setuptools.packages.find]
-where = ["."]
+where = ["src"]
 include = ["riskplot*"]
+
+[tool.setuptools.package-data]
+"riskplot.data" = ["*.json", "*.geojson"]
 
 [tool.black]
 line-length = 88
-target-version = ['py38']
+target-version = ["py310", "py311", "py312", "py313"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/riskplot/__init__.py" = ["F401", "F403"]
+"src/riskplot/charts/__init__.py" = ["F401"]
+# Compatibility shims re-export via star imports / dynamic copying.
+"src/riskplot/*.py" = ["F401", "F403"]
+# Vendored v0.3 chart code is kept as-is; it predates PEP 585 builtin generics.
+"src/riskplot/base.py" = ["UP035", "UP006"]
+"src/riskplot/charts/*.py" = ["UP035", "UP006"]
+"src/riskplot/geo/globe.py" = ["UP035", "UP006"]
 
 [tool.mypy]
-python_version = "3.8"
+python_version = "3.10"
 warn_return_any = true
 warn_unused_configs = true
-disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning:riskplot",
+]

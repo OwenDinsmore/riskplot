@@ -2,19 +2,21 @@
 Distribution plots including violin plots, box plots, and density comparisons.
 """
 
+from typing import Dict, List, Optional, Tuple, Union
+
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 from scipy import stats
 from scipy.stats import gaussian_kde
-from typing import Optional, List, Dict, Tuple, Union
-from .base import RiskVisualization, PlotConfig, ColorScheme
+
+from ..base import ColorScheme, PlotConfig, RiskVisualization
 
 
 class DistributionPlot(RiskVisualization):
     """Base class for distribution visualizations."""
 
-    def _calculate_kde(self, data: np.ndarray, bandwidth: float = 0.1) -> Tuple[np.ndarray, np.ndarray]:
+    def _calculate_kde(self, data: np.ndarray, bandwidth: float = 0.1) -> tuple[np.ndarray, np.ndarray]:
         """Calculate kernel density estimation."""
         if len(data) == 0:
             return np.array([]), np.array([])
@@ -33,14 +35,14 @@ class ViolinPlot(DistributionPlot):
         data: pd.DataFrame,
         category_col: str,
         value_col: str,
-        group_col: Optional[str] = None,
+        group_col: str | None = None,
         show_box: bool = True,
         show_median: bool = True,
         show_mean: bool = True,
         show_outliers: bool = True,
         bandwidth: float = 0.1,
         **kwargs
-    ) -> Tuple[plt.Figure, plt.Axes]:
+    ) -> tuple[plt.Figure, plt.Axes]:
         """
         Create violin plots for distribution comparison.
 
@@ -155,11 +157,11 @@ class BoxPlot(DistributionPlot):
         data: pd.DataFrame,
         category_col: str,
         value_col: str,
-        group_col: Optional[str] = None,
+        group_col: str | None = None,
         show_fliers: bool = True,
         notch: bool = False,
         **kwargs
-    ) -> Tuple[plt.Figure, plt.Axes]:
+    ) -> tuple[plt.Figure, plt.Axes]:
         """Create enhanced box plots."""
         fig, ax = self._setup_figure(**kwargs)
         self._validate_data(data, [category_col, value_col])
@@ -215,7 +217,7 @@ class DensityComparison(DistributionPlot):
         normalize: bool = True,
         fill_alpha: float = 0.3,
         **kwargs
-    ) -> Tuple[plt.Figure, plt.Axes]:
+    ) -> tuple[plt.Figure, plt.Axes]:
         """
         Create overlapping density plots.
 
@@ -275,7 +277,7 @@ class QQPlot(DistributionPlot):
         value_col: str,
         distribution: str = 'norm',
         **kwargs
-    ) -> Tuple[plt.Figure, plt.Axes]:
+    ) -> tuple[plt.Figure, plt.Axes]:
         """
         Create Q-Q plot against theoretical distribution.
 
@@ -318,7 +320,7 @@ def risk_distribution_summary(
     data: pd.DataFrame,
     value_col: str,
     **kwargs
-) -> Tuple[plt.Figure, plt.Axes]:
+) -> tuple[plt.Figure, plt.Axes]:
     """
     Create a comprehensive risk distribution summary.
 

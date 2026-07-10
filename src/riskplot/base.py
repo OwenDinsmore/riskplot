@@ -6,18 +6,19 @@ ensuring consistency and extensibility across different chart types.
 """
 
 from abc import ABC, abstractmethod
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import matplotlib.colors as mcolors
-from typing import Dict, List, Optional, Tuple, Union, Any
 from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Tuple, Union
+
+import matplotlib.colors as mcolors
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
 
 @dataclass
 class PlotConfig:
     """Configuration settings for plots."""
-    figsize: Tuple[int, int] = (10, 6)
+    figsize: tuple[int, int] = (10, 6)
     dpi: int = 100
     style: str = 'default'
     colormap: str = 'viridis'
@@ -39,14 +40,14 @@ class RiskVisualization(ABC):
     for all chart types in the riskplot package.
     """
 
-    def __init__(self, config: Optional[PlotConfig] = None):
+    def __init__(self, config: PlotConfig | None = None):
         """Initialize with configuration."""
         self.config = config or PlotConfig()
         self.fig = None
         self.ax = None
 
     @abstractmethod
-    def plot(self, data: pd.DataFrame, **kwargs) -> Tuple[plt.Figure, plt.Axes]:
+    def plot(self, data: pd.DataFrame, **kwargs) -> tuple[plt.Figure, plt.Axes]:
         """
         Create the visualization.
 
@@ -63,7 +64,7 @@ class RiskVisualization(ABC):
         """
         pass
 
-    def _setup_figure(self, **kwargs) -> Tuple[plt.Figure, plt.Axes]:
+    def _setup_figure(self, **kwargs) -> tuple[plt.Figure, plt.Axes]:
         """Set up the matplotlib figure and axes."""
         figsize = kwargs.get('figsize', self.config.figsize)
         fig, ax = plt.subplots(figsize=figsize, dpi=self.config.dpi)
@@ -78,7 +79,7 @@ class RiskVisualization(ABC):
         self.ax = ax
         return fig, ax
 
-    def _validate_data(self, data: pd.DataFrame, required_cols: List[str]) -> None:
+    def _validate_data(self, data: pd.DataFrame, required_cols: list[str]) -> None:
         """Validate that required columns exist in the data."""
         missing_cols = [col for col in required_cols if col not in data.columns]
         if missing_cols:
@@ -119,7 +120,7 @@ class ColorScheme:
     }
 
     @staticmethod
-    def get_risk_palette(n_colors: int = 4) -> List[str]:
+    def get_risk_palette(n_colors: int = 4) -> list[str]:
         """Get a risk-appropriate color palette."""
         colors = list(ColorScheme.RISK_COLORS.values())
         if n_colors <= len(colors):
@@ -128,7 +129,7 @@ class ColorScheme:
         return plt.cm.RdYlGn_r(np.linspace(0, 1, n_colors))
 
     @staticmethod
-    def get_rating_palette() -> Dict[str, str]:
+    def get_rating_palette() -> dict[str, str]:
         """Get credit rating color palette."""
         return ColorScheme.RATING_COLORS.copy()
 
@@ -147,7 +148,7 @@ class DataProcessor:
         return data.groupby(category_col)[value_col].agg(agg_func).reset_index()
 
     @staticmethod
-    def calculate_risk_metrics(data: pd.DataFrame, value_col: str) -> Dict[str, float]:
+    def calculate_risk_metrics(data: pd.DataFrame, value_col: str) -> dict[str, float]:
         """Calculate common risk metrics."""
         values = data[value_col].dropna()
         return {
@@ -191,7 +192,7 @@ class LegendBuilder:
     """Utilities for building consistent legends across chart types."""
 
     @staticmethod
-    def create_risk_legend(ax: plt.Axes, risk_levels: List[str], colors: List[str]) -> None:
+    def create_risk_legend(ax: plt.Axes, risk_levels: list[str], colors: list[str]) -> None:
         """Create a risk level legend."""
         from matplotlib.patches import Patch
         legend_elements = [Patch(facecolor=color, label=level)
@@ -217,7 +218,7 @@ class AnnotationHelper:
                        textcoords="offset points", xytext=(0,10), ha='center')
 
     @staticmethod
-    def add_threshold_lines(ax: plt.Axes, thresholds: Dict[str, float],
+    def add_threshold_lines(ax: plt.Axes, thresholds: dict[str, float],
                            orientation: str = 'horizontal') -> None:
         """Add threshold lines to plots."""
         for label, value in thresholds.items():
@@ -231,7 +232,7 @@ class ValidationHelper:
     """Data validation utilities."""
 
     @staticmethod
-    def validate_risk_data(data: pd.DataFrame) -> Dict[str, Any]:
+    def validate_risk_data(data: pd.DataFrame) -> dict[str, Any]:
         """Validate risk data and return quality metrics."""
         validation = {
             'is_valid': True,

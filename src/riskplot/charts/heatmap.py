@@ -2,13 +2,15 @@
 Risk heatmap visualizations for correlation matrices and risk grids.
 """
 
+from typing import Dict, List, Optional, Tuple, Union
+
+import matplotlib.patches as patches
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-import matplotlib.patches as patches
 from matplotlib.colors import LinearSegmentedColormap
-from typing import Optional, List, Dict, Tuple, Union
-from .base import RiskVisualization, PlotConfig, ColorScheme
+
+from ..base import ColorScheme, PlotConfig, RiskVisualization
 
 
 class RiskHeatmap(RiskVisualization):
@@ -17,17 +19,17 @@ class RiskHeatmap(RiskVisualization):
     def plot(
         self,
         data: pd.DataFrame,
-        x_col: Optional[str] = None,
-        y_col: Optional[str] = None,
-        value_col: Optional[str] = None,
+        x_col: str | None = None,
+        y_col: str | None = None,
+        value_col: str | None = None,
         annot: bool = True,
         fmt: str = '.2f',
         cmap: str = 'RdYlGn_r',
-        center: Optional[float] = None,
+        center: float | None = None,
         square: bool = True,
         linewidths: float = 0.5,
         **kwargs
-    ) -> Tuple[plt.Figure, plt.Axes]:
+    ) -> tuple[plt.Figure, plt.Axes]:
         """
         Create a risk heatmap.
 
@@ -127,10 +129,10 @@ class RiskHeatmap(RiskVisualization):
 
 def correlation_heatmap(
     data: pd.DataFrame,
-    columns: Optional[List[str]] = None,
+    columns: list[str] | None = None,
     method: str = 'pearson',
     **kwargs
-) -> Tuple[plt.Figure, plt.Axes]:
+) -> tuple[plt.Figure, plt.Axes]:
     """
     Create a correlation heatmap.
 
@@ -169,11 +171,11 @@ def risk_matrix(
     data: pd.DataFrame,
     probability_col: str,
     impact_col: str,
-    label_col: Optional[str] = None,
-    prob_bins: Optional[List[str]] = None,
-    impact_bins: Optional[List[str]] = None,
+    label_col: str | None = None,
+    prob_bins: list[str] | None = None,
+    impact_bins: list[str] | None = None,
     **kwargs
-) -> Tuple[plt.Figure, plt.Axes]:
+) -> tuple[plt.Figure, plt.Axes]:
     """
     Create a risk matrix (probability vs impact).
 
@@ -273,7 +275,7 @@ def exposure_heatmap(
     sector_col: str,
     exposure_col: str,
     **kwargs
-) -> Tuple[plt.Figure, plt.Axes]:
+) -> tuple[plt.Figure, plt.Axes]:
     """
     Create an exposure heatmap showing concentration risk.
 

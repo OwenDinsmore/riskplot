@@ -1,209 +1,154 @@
 # RiskPlot
 
 [![PyPI version](https://badge.fury.io/py/riskplot.svg)](https://badge.fury.io/py/riskplot)
-[![Tests](https://github.com/yourusername/riskplot/workflows/Tests/badge.svg)](https://github.com/yourusername/riskplot/actions)
-[![Documentation](https://github.com/yourusername/riskplot/workflows/Deploy%20Documentation/badge.svg)](https://yourusername.github.io/riskplot)
-[![Coverage](https://codecov.io/gh/yourusername/riskplot/branch/main/graph/badge.svg)](https://codecov.io/gh/yourusername/riskplot)
+[![Tests](https://github.com/OwenDinsmore/riskplot/workflows/Tests/badge.svg)](https://github.com/OwenDinsmore/riskplot/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A comprehensive Python package for risk analysis visualization, featuring ridge plots, heatmaps, waterfall charts, network diagrams, globe visualizations, and surface plots.
+A visualization and mapping library for risk analysis. RiskPlot renders charts
+and maps from framework-agnostic inputs (pandas DataFrames/Series and numpy
+arrays), with matplotlib by default and optional plotly for interactive output.
 
-## 🚀 Features
+RiskPlot is a plotting library: it renders, it does not own heavy analysis
+workflows. Analysis engines can import RiskPlot for rendering; RiskPlot never
+depends on them.
 
-### Core Visualizations
-- **Ridge Plots**: Distribution comparisons across categories
-- **Heatmaps**: Correlation matrices and risk matrices
-- **Waterfall Charts**: Risk attribution and P&L decomposition
-- **Time Series**: VaR tracking and drawdown analysis
+## Features
 
-### Advanced Visualizations ✨
-- **Network Plots**: Entity relationship networks (requires `networkx`)
-- **Globe Visualizations**: Interactive geographic risk mapping (requires `plotly`)
-- **Surface Plots**: 2D/3D risk landscapes (requires `plotly`, `scipy`)
+### Charts
 
-## 🎯 Use Cases
+- **Ridge plots** — distribution comparisons across categories
+- **Heatmaps** — correlation matrices and risk matrices
+- **Waterfall charts** — risk attribution and P&L decomposition
+- **Time series** — VaR tracking and drawdown analysis
+- **Distributions, network, and surface plots**
 
-- **Financial Risk Management**: Portfolio analysis, VaR calculations, stress testing
-- **Country Risk Analysis**: Geographic risk assessment and monitoring
-- **Network Analysis**: Financial interconnectedness, trade relationships
-- **Regulatory Reporting**: Risk visualization for compliance and reporting
+### Geospatial (`riskplot.geo`)
 
-## 📦 Installation
+- **Country-code reconciliation** — alias-aware resolution of messy, mixed-code
+  country fields to ISO 3166 codes, with a full audit trail
+- **Choropleth maps** — country choropleths from bundled geometry, with
+  automatic country-name resolution; matplotlib and plotly backends
+- **Globe, bubble, hexbin, and cartogram maps**
 
-### Basic Installation
+### Machine-learning diagnostics
+
+- **`riskplot.ml`** — classification, regression, feature-importance, and
+  learning-curve plots (framework-agnostic; inputs are arrays, never models)
+- **`riskplot.geo.ml`** — spatial cross-validation, residual maps, and spatial
+  autocorrelation diagnostics
+
+## Installation
+
 ```bash
-pip install riskplot
+pip install riskplot                 # core: charts, country resolver, choropleth
+pip install 'riskplot[geo]'          # geopandas / shapely / pyproj
+pip install 'riskplot[spatial]'      # libpysal / esda (spatial autocorrelation)
+pip install 'riskplot[ml]'           # scikit-learn metrics
+pip install 'riskplot[plotly]'       # interactive backends
+pip install 'riskplot[network]'      # networkx-based network plots
+pip install 'riskplot[all]'          # everything
 ```
 
-### With Optional Dependencies
-```bash
-# For network visualizations
-pip install riskplot[network]
+Basic choropleths work with no optional dependencies: simplified world geometry
+ships with the package. Heavy dependencies are imported lazily and raise a
+friendly error naming the extra to install.
 
-# For globe visualizations
-pip install riskplot[globe]
+## Quick start
 
-# For all features
-pip install riskplot[all]
-```
-
-## ⚡ Quick Start
+### Country-code reconciliation
 
 ```python
-import riskplot
+from riskplot.geo import CountryResolver, to_iso3, normalize_countries
+
+to_iso3("Ivory Coast")     # "CIV"
+to_iso3("Burma")           # "MMR"
+to_iso3("UK")              # "GBR"
+
+# Audit every match: confidence and method per row, nothing resolves silently.
+resolver = CountryResolver()
+audit = resolver.resolve_series(df["country"])
+low_confidence = audit[audit["confidence"] < 1.0]
+
+# Append resolved columns to a DataFrame.
+df = normalize_countries(df, "country")
+```
+
+### Choropleth maps
+
+```python
 import pandas as pd
-import numpy as np
+from riskplot.geo import choropleth
 
-# Create sample data
 data = pd.DataFrame({
-    'category': ['Portfolio A', 'Portfolio B', 'Portfolio C'],
-    'returns': [np.random.normal(0.05, 0.1, 100),
+    "country": ["United States", "Brazil", "Germany", "Ivory Coast", "UK"],
+    "risk": [10, 45, 22, 70, 18],
+})
+
+# Raw country names are auto-resolved to ISO alpha-3 codes.
+ax = choropleth(data, location="country", value="risk", scheme="quantiles")
+```
+
+### Charts
+
+```python
+import numpy as np
+import pandas as pd
+import riskplot as rp
+
+data = pd.DataFrame({
+    "category": ["Portfolio A", "Portfolio B", "Portfolio C"],
+    "returns": [np.random.normal(0.05, 0.10, 100),
                 np.random.normal(0.03, 0.08, 100),
-                np.random.normal(0.07, 0.15, 100)]
+                np.random.normal(0.07, 0.15, 100)],
 })
 
-# Ridge plot
-fig, ax = riskplot.ridge_plot(data, 'category', 'returns')
-
-# Correlation heatmap
-correlation_matrix = pd.DataFrame(np.random.rand(5, 5))
-fig, ax = riskplot.correlation_heatmap(correlation_matrix)
-
-# Network visualization (requires networkx)
-network_data = pd.DataFrame({
-    'source': ['A', 'B', 'C'],
-    'target': ['B', 'C', 'A'],
-    'weight': [0.8, 1.2, 0.5]
-})
-fig, ax = riskplot.country_interaction_network(network_data)
-
-# Interactive globe (requires plotly)
-country_data = pd.DataFrame({
-    'country': ['USA', 'CHN', 'GBR'],
-    'risk_score': [0.3, 0.7, 0.4]
-})
-fig = riskplot.country_risk_globe(country_data)
-fig.show()
+fig, ax = rp.ridge_plot(data, "category", "returns")
+fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
 
-## Chart Types
+## Package layout
 
-### Ridge Plots
-```python
-# Basic ridge plot
-rp.ridge_plot(data, 'category', 'value')
-
-# Dual group comparison
-rp.ridge_plot(data, 'category', 'value', 'group')
+```
+riskplot/
+├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution
+├── geo/        countries, choropleth, globe, points, cartogram, geometry
+│   └── ml/     splitters, cv_plot, residuals, autocorr
+├── ml/         classification, regression, importance, learning
+└── data/       bundled world geometry and country alias table
 ```
 
-### Heatmaps
-```python
-# Correlation matrix
-rp.correlation_heatmap(data)
+## Backward compatibility
 
-# Risk matrix
-rp.risk_matrix(data, 'probability', 'impact', 'label')
+Every symbol importable from `riskplot` in v0.3 still imports in v0.4. The chart
+plotters moved into `riskplot.charts` but remain available at the top level. The
+old top-level module paths (`riskplot.ridge`, etc.) still work and emit a
+`DeprecationWarning`; see [docs/guides/migration-0.4.md](docs/guides/migration-0.4.md).
 
-# Exposure heatmap
-rp.exposure_heatmap(data, 'entity', 'sector', 'exposure')
-```
+## Design principles
 
-### Waterfall Charts
-```python
-# Risk attribution
-rp.risk_attribution_waterfall(data, 'factor', 'contribution')
+- **Backward compatible** — v0.3 imports keep working.
+- **Framework-agnostic inputs** — DataFrames, Series, and arrays; never a
+  specific model object.
+- **Lazy heavy dependencies** — optional extras imported inside functions.
+- **Deterministic output** — same inputs produce the same figure; no network
+  calls at import or render time.
 
-# P&L waterfall
-rp.pnl_waterfall(data, 'component', 'amount')
+## Dependencies
 
-# VaR decomposition
-rp.var_decomposition(data, 'component', 'var_contribution')
-```
+**Core:** `matplotlib`, `pandas`, `numpy`, `scipy`, `pycountry`, `rapidfuzz`.
 
-### Distribution Plots
-```python
-# Violin plots
-violin = rp.ViolinPlot()
-fig, ax = violin.plot(data, 'category', 'value')
+**Optional (extras):** `geopandas`/`shapely`/`pyproj` (`geo`), `libpysal`/`esda`
+(`spatial`), `scikit-learn` (`ml`), `plotly` (`plotly`), `networkx` (`network`).
 
-# Distribution summary
-rp.risk_distribution_summary(data, 'returns')
-```
+Python 3.10-3.13 are supported.
 
-### Time Series
-```python
-# Rolling risk metrics
-rp.rolling_risk_metrics(data, 'date', 'returns')
+## License
 
-# Drawdown analysis
-drawdown = rp.DrawdownChart()
-fig, axes = drawdown.plot(data, 'date', 'value', show_underwater=True)
-```
+MIT — see [LICENSE](LICENSE).
 
-## Advanced Usage
+## Links
 
-### Custom Configuration
-```python
-config = rp.PlotConfig(
-    figsize=(12, 8),
-    colormap='plasma',
-    style='seaborn'
-)
-
-# Use with any visualization class
-heatmap = rp.RiskHeatmap(config=config)
-```
-
-### Extending the Framework
-```python
-class CustomRiskPlot(rp.RiskVisualization):
-    def plot(self, data, **kwargs):
-        fig, ax = self._setup_figure(**kwargs)
-        # Your custom plotting logic
-        return fig, ax
-```
-
-## Examples
-
-- `examples/basic_usage.py` - Basic functionality demonstration
-- `examples/recreate_original.py` - Recreates original ridge plot example
-- `examples/comprehensive_demo.py` - Complete feature showcase
-
-## 📚 Documentation
-
-- **[Getting Started Guide](https://yourusername.github.io/riskplot/guides/getting-started)**: Installation and basic usage
-- **[API Reference](https://yourusername.github.io/riskplot/api/)**: Complete function documentation
-- **[Examples Gallery](https://yourusername.github.io/riskplot/examples/)**: Comprehensive examples
-- **[Advanced Features](https://yourusername.github.io/riskplot/guides/advanced-features)**: Power user techniques
-
-## 🧪 Dependencies
-
-### Core Dependencies
-- `matplotlib >= 3.5.0`
-- `pandas >= 1.3.0`
-- `numpy >= 1.20.0`
-- `scipy >= 1.7.0`
-
-### Optional Dependencies
-- `networkx >= 2.6.0` (for network visualizations)
-- `plotly >= 5.0.0` (for globe and interactive surface plots)
-
-## 🤝 Contributing
-
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🔗 Links
-
-- **[PyPI Package](https://pypi.org/project/riskplot/)**
-- **[Documentation](https://owendinsmore.github.io/riskplot)**
-- **[GitHub Repository](https://github.com/yourusername/riskplot)**
-- **[Issue Tracker](https://github.com/yourusername/riskplot/issues)**
-
----
-
-**Made with ❤️ for the risk management community**
+- [PyPI Package](https://pypi.org/project/riskplot/)
+- [Documentation](https://owendinsmore.github.io/riskplot)
+- [GitHub Repository](https://github.com/OwenDinsmore/riskplot)
+- [Issue Tracker](https://github.com/OwenDinsmore/riskplot/issues)

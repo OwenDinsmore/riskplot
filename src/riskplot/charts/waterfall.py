@@ -2,12 +2,14 @@
 Waterfall charts for risk attribution and decomposition analysis.
 """
 
+from typing import Dict, List, Optional, Tuple, Union
+
+import matplotlib.patches as patches
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-import matplotlib.patches as patches
-from typing import Optional, List, Dict, Tuple, Union
-from .base import RiskVisualization, PlotConfig, ColorScheme
+
+from ..base import ColorScheme, PlotConfig, RiskVisualization
 
 
 class WaterfallChart(RiskVisualization):
@@ -18,8 +20,8 @@ class WaterfallChart(RiskVisualization):
         data: pd.DataFrame,
         category_col: str,
         value_col: str,
-        start_value: Optional[float] = None,
-        end_value: Optional[float] = None,
+        start_value: float | None = None,
+        end_value: float | None = None,
         positive_color: str = '#2E8B57',
         negative_color: str = '#DC143C',
         total_color: str = '#4682B4',
@@ -28,7 +30,7 @@ class WaterfallChart(RiskVisualization):
         show_values: bool = True,
         value_format: str = '{:.2f}',
         **kwargs
-    ) -> Tuple[plt.Figure, plt.Axes]:
+    ) -> tuple[plt.Figure, plt.Axes]:
         """
         Create a waterfall chart.
 
@@ -129,12 +131,7 @@ class WaterfallChart(RiskVisualization):
         # Add connector lines
         if show_connectors and n_categories > 2:
             for i in range(n_categories - 2):
-                if i == 0 and start_value is not None:
-                    start_y = cumulative[i]
-                    end_y = cumulative[i+1] if values[i+1] >= 0 else cumulative[i+1]
-                else:
-                    start_y = cumulative[i]
-                    end_y = cumulative[i+1] if values[i+1] >= 0 else cumulative[i+1]
+                start_y = cumulative[i]
 
                 ax.plot([i + 0.4, i + 1 - 0.4], [start_y, start_y],
                        color=connector_color, linestyle='--', alpha=0.7, linewidth=1)
@@ -181,7 +178,7 @@ def risk_attribution_waterfall(
     contribution_col: str,
     base_return: float = 0,
     **kwargs
-) -> Tuple[plt.Figure, plt.Axes]:
+) -> tuple[plt.Figure, plt.Axes]:
     """
     Create a risk attribution waterfall chart.
 
@@ -217,9 +214,9 @@ def pnl_waterfall(
     data: pd.DataFrame,
     component_col: str,
     pnl_col: str,
-    starting_value: Optional[float] = None,
+    starting_value: float | None = None,
     **kwargs
-) -> Tuple[plt.Figure, plt.Axes]:
+) -> tuple[plt.Figure, plt.Axes]:
     """
     Create a P&L waterfall chart.
 
@@ -257,9 +254,9 @@ def var_decomposition(
     data: pd.DataFrame,
     component_col: str,
     var_col: str,
-    total_var: Optional[float] = None,
+    total_var: float | None = None,
     **kwargs
-) -> Tuple[plt.Figure, plt.Axes]:
+) -> tuple[plt.Figure, plt.Axes]:
     """
     Create a VaR decomposition waterfall chart.
 
@@ -299,7 +296,7 @@ def stress_test_waterfall(
     impact_col: str,
     base_value: float = 0,
     **kwargs
-) -> Tuple[plt.Figure, plt.Axes]:
+) -> tuple[plt.Figure, plt.Axes]:
     """
     Create a stress test waterfall chart.
 

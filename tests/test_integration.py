@@ -1,16 +1,15 @@
 """Integration tests for the complete RiskPlot package."""
 
-import pytest
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
 from unittest.mock import patch
-import sys
-from io import StringIO
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import pytest
 
 # Core imports
 import riskplot
-from riskplot.base import PlotConfig, ColorScheme
+from riskplot.base import ColorScheme, PlotConfig
 
 
 class TestPackageStructure:
@@ -235,7 +234,7 @@ class TestConfigurationManagement:
 
     def test_global_config_usage(self):
         """Test using global configuration."""
-        config = PlotConfig(figsize=(12, 8), colormap='plasma', dpi=150)
+        _config = PlotConfig(figsize=(12, 8), colormap='plasma', dpi=150)
 
         # Note: Current convenience functions don't accept config
         # This test documents the current state
@@ -406,8 +405,9 @@ class TestPerformance:
     def test_memory_usage(self):
         """Test memory usage doesn't grow excessively."""
         import gc
-        import psutil
         import os
+
+        import psutil
 
         process = psutil.Process(os.getpid())
         initial_memory = process.memory_info().rss

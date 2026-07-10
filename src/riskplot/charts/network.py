@@ -1,9 +1,10 @@
 """Network plots for risk analysis."""
 
-import pandas as pd
-import numpy as np
 import matplotlib.pyplot as plt
-from .base import RiskVisualization, PlotConfig, ColorScheme
+import numpy as np
+import pandas as pd
+
+from ..base import ColorScheme, PlotConfig, RiskVisualization
 
 try:
     import networkx as nx

@@ -2,13 +2,15 @@
 Time series visualizations for risk monitoring and analysis.
 """
 
+from datetime import datetime, timedelta
+from typing import Dict, List, Optional, Tuple, Union
+
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-import matplotlib.dates as mdates
-from datetime import datetime, timedelta
-from typing import Optional, List, Dict, Tuple, Union
-from .base import RiskVisualization, PlotConfig, ColorScheme, DataProcessor
+
+from ..base import ColorScheme, DataProcessor, PlotConfig, RiskVisualization
 
 
 class TimeSeriesRiskPlot(RiskVisualization):
@@ -19,13 +21,13 @@ class TimeSeriesRiskPlot(RiskVisualization):
         data: pd.DataFrame,
         date_col: str,
         value_col: str,
-        group_col: Optional[str] = None,
-        rolling_window: Optional[int] = None,
+        group_col: str | None = None,
+        rolling_window: int | None = None,
         show_trend: bool = False,
         show_volatility: bool = False,
-        highlight_events: Optional[Dict] = None,
+        highlight_events: dict | None = None,
         **kwargs
-    ) -> Tuple[plt.Figure, plt.Axes]:
+    ) -> tuple[plt.Figure, plt.Axes]:
         """
         Create time series risk plots.
 
@@ -134,10 +136,10 @@ class VaRTimeSeries(TimeSeriesRiskPlot):
         data: pd.DataFrame,
         date_col: str,
         returns_col: str,
-        confidence_levels: List[float] = [0.95, 0.99],
+        confidence_levels: list[float] = [0.95, 0.99],
         window: int = 252,
         **kwargs
-    ) -> Tuple[plt.Figure, plt.Axes]:
+    ) -> tuple[plt.Figure, plt.Axes]:
         """
         Plot VaR time series.
 
@@ -217,7 +219,7 @@ class DrawdownChart(TimeSeriesRiskPlot):
         show_underwater: bool = True,
         highlight_max_dd: bool = True,
         **kwargs
-    ) -> Tuple[plt.Figure, plt.Axes]:
+    ) -> tuple[plt.Figure, plt.Axes]:
         """
         Create drawdown chart.
 
@@ -306,7 +308,7 @@ def rolling_risk_metrics(
     returns_col: str,
     window: int = 252,
     **kwargs
-) -> Tuple[plt.Figure, plt.Axes]:
+) -> tuple[plt.Figure, plt.Axes]:
     """
     Plot rolling risk metrics.
 

@@ -1,11 +1,12 @@
 """Surface plots for risk analysis."""
 
-import pandas as pd
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 from mpl_toolkits.mplot3d import Axes3D
 from scipy.interpolate import griddata
-from .base import RiskVisualization
+
+from ..base import RiskVisualization
 
 try:
     import plotly.graph_objects as go

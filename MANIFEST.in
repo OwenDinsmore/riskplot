@@ -3,9 +3,11 @@ include README.md
 include LICENSE
 include MANIFEST.in
 include pyproject.toml
+include CHANGELOG.md
 
-# Include package files
-recursive-include riskplot *.py
+# Include package source and bundled data assets
+recursive-include src/riskplot *.py
+recursive-include src/riskplot/data *.json *.geojson
 
 # Include example files
 recursive-include examples *.py *.ipynb
