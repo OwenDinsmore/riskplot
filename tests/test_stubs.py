@@ -35,29 +35,7 @@ def test_ml_module_exposes_expected_api():
         assert hasattr(ml, name)
 
 
-@pytest.mark.parametrize(
-    "call",
-    [
-        lambda: __import__(
-            "riskplot.ml.classification", fromlist=["roc_curve"]
-        ).roc_curve(np.array([0, 1]), np.array([0.2, 0.8])),
-        lambda: __import__(
-            "riskplot.ml.classification", fromlist=["confusion_matrix"]
-        ).confusion_matrix(np.array([0, 1]), np.array([0, 1])),
-        lambda: __import__(
-            "riskplot.ml.regression", fromlist=["residual_plot"]
-        ).residual_plot(np.array([1.0, 2.0]), np.array([1.1, 1.9])),
-        lambda: __import__(
-            "riskplot.ml.importance", fromlist=["feature_importance"]
-        ).feature_importance(np.array([0.5, 0.5]), ["a", "b"]),
-        lambda: __import__(
-            "riskplot.ml.learning", fromlist=["learning_curve"]
-        ).learning_curve(np.array([10, 20]), np.zeros((2, 3)), np.zeros((2, 3))),
-    ],
-)
-def test_ml_functions_are_scaffolded(call):
-    with pytest.raises(NotImplementedError):
-        call()
+# riskplot.ml is implemented; see tests/test_ml.py for its behavioural tests.
 
 
 # -- riskplot.geo point / cartogram maps (Phase 2 / 3) ----------------------
