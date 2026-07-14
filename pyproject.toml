@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "riskplot"
-version = "0.4.0"
+version = "0.5.0"
 description = "Visualization and mapping tools for risk analysis: ridge plots, heatmaps, waterfall charts, time series, geospatial choropleths, and ML diagnostics"
 readme = "README.md"
 license = {text = "MIT"}

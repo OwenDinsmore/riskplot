@@ -139,11 +139,12 @@
 <body>
   <header>
     <div class="wrap">
-      <span class="brand">riskplot<span class="v">v0.4</span></span>
+      <span class="brand">riskplot<span class="v">v0.5</span></span>
       <nav>
         <a href="#install">Install</a>
         <a href="#countries">Countries</a>
         <a href="#maps">Maps</a>
+        <a href="#diagnostics" class="hide-sm">Diagnostics</a>
         <a href="#gallery" class="hide-sm">Gallery</a>
         <a href="https://github.com/OwenDinsmore/riskplot">GitHub</a>
       </nav>
@@ -276,6 +277,41 @@ rp.risk_attribution_waterfall(data, "factor", "contribution")
 rp.risk_matrix(data, "probability", "impact", "label")</code></pre>
     </section>
 
+    <section id="diagnostics">
+      <h2>Model diagnostics</h2>
+      <p>
+        <code>riskplot.ml</code> provides framework-agnostic model-evaluation
+        plots — inputs are arrays, never model objects. Metrics are computed in
+        numpy, so nothing beyond the core install is needed.
+      </p>
+      <pre><code>from riskplot import ml
+
+ml.roc_curve(y_true, y_score)
+ml.confusion_matrix(y_true, y_pred, normalize="true")
+ml.calibration_plot(y_true, y_prob)
+ml.pred_vs_actual(y_true, y_pred)          # regression, with R²
+ml.feature_importance(importances, names)</code></pre>
+      <figure>
+        <img src="assets/images/ml_classification.png" alt="ROC curve and confusion matrix">
+        <figcaption>Classification diagnostics: ROC curve with AUC, and a row-normalized confusion matrix.</figcaption>
+      </figure>
+      <p>
+        <code>riskplot.geo.ml</code> adds spatial diagnostics: scikit-learn
+        compatible spatial cross-validation splitters, residual maps, and
+        spatial autocorrelation (Moran's I, Getis-Ord, LISA) built on a bundled
+        country-adjacency table.
+      </p>
+      <pre><code>from riskplot.geo.ml import SpatialBlockCV, morans_i, plot_lisa
+
+result = morans_i(residuals, geo)          # global + local Moran's I
+print(result.statistic, result.p_value)
+plot_lisa(residuals, geo)                  # hotspot / coldspot clusters</code></pre>
+      <figure>
+        <img src="assets/images/spatial_lisa.png" alt="LISA cluster map of residuals">
+        <figcaption>LISA cluster map: where residuals cluster into significant hotspots and coldspots.</figcaption>
+      </figure>
+    </section>
+
     <section id="gallery">
       <h2>Gallery</h2>
       <div class="gallery">
@@ -316,9 +352,9 @@ rp.risk_matrix(data, "probability", "impact", "label")</code></pre>
         <li><a href="https://pypi.org/project/riskplot/">Package on PyPI</a></li>
       </ul>
       <p class="note">
-        Machine-learning diagnostic plots (<code>riskplot.ml</code>) and
-        geospatial ML tools (<code>riskplot.geo.ml</code>) are scaffolded with
-        typed, documented APIs and land in later releases.
+        The value-scaled cartogram (<code>riskplot.geo.cartogram</code>) is the
+        remaining scaffolded piece; everything else on this page is implemented
+        and tested.
       </p>
     </section>
   </main>

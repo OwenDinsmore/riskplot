@@ -47,10 +47,10 @@ def test_v03_symbols_still_importable(name):
     assert hasattr(riskplot, name), name
 
 
-def test_version_is_040():
+def test_version_is_current():
     import riskplot
 
-    assert riskplot.__version__ == "0.4.0"
+    assert riskplot.__version__ == "0.5.0"
 
 
 def test_availability_flags_present():

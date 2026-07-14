@@ -5,6 +5,46 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-07-14
+
+Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
+plotting tools that shipped as typed scaffolding in 0.4 are now functional.
+Backward compatible with 0.4.
+
+### Added
+
+- **`riskplot.ml` (Phase 2):** framework-agnostic model-evaluation plots with
+  metrics computed in numpy (no scikit-learn required).
+  - classification: `roc_curve`, `pr_curve` (AUC / average precision),
+    `confusion_matrix` (raw and normalized), `calibration_plot`,
+    `threshold_analysis`
+  - regression: `residual_plot`, `pred_vs_actual` (R-squared), `qq_residuals`
+  - importance: `feature_importance`, `permutation_importance_plot` (accepts a
+    scikit-learn permutation-importance result or a mapping)
+  - learning: `learning_curve`, `validation_curve` with variability bands
+- **`riskplot.geo` point maps (Phase 2):** `bubble_map` and `hexbin_map` drawn
+  over the bundled world geometry, with size/colour encodings and
+  count/sum/mean/median/max/min hex aggregation.
+- **`riskplot.geo.ml` (Phase 3):** spatial ML diagnostics.
+  - `SpatialBlockCV` and `LeaveRegionOut` scikit-learn-compatible spatial CV
+    splitters, with an optional coordinate buffer
+  - `plot_spatial_folds`, `residual_choropleth`, `pred_vs_actual_maps`
+  - global and local Moran's I (permutation p-value), Getis-Ord Gi*, and a LISA
+    cluster map, using a bundled country-adjacency table (no `libpysal`/`esda`
+    required for the default path)
+- Bundled `country_adjacency.json` derived from the world geometry and
+  validated against known land borders.
+- `choropleth` gained an optional `breaks` argument for rendering several maps
+  on a shared colour scale.
+
+### Fixed
+
+- Modernized the v0.3 chart plotters for pandas 3, numpy 2 and matplotlib 3.11:
+  robust string-column detection in `ridge_plot`, scalar coercion of KDE
+  evaluations, guarding of degenerate KDE inputs, and nearest-neighbour
+  interpolation fallback in the surface plot for degenerate point sets. The
+  full test suite now passes on the current scientific stack.
+
 ## [0.4.0] - 2026-07-10
 
 Version 0.4 reorganises the package into subpackages and adds geospatial
