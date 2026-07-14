@@ -41,9 +41,7 @@ def check_binary_targets(y_true: np.ndarray) -> np.ndarray:
     y = np.asarray(y_true).ravel()
     unique = np.unique(y[~_isnan(y)])
     if unique.size > 2:
-        raise ValueError(
-            f"Binary targets expected; found {unique.size} unique values"
-        )
+        raise ValueError(f"Binary targets expected; found {unique.size} unique values")
     if unique.size == 2:
         positive = unique.max()
         return (y == positive).astype(float)

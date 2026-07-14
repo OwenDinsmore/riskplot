@@ -151,8 +151,11 @@ def confusion_matrix(
     for i in range(n):
         for j in range(n):
             ax.text(
-                j, i, format(matrix[i, j], fmt),
-                ha="center", va="center",
+                j,
+                i,
+                format(matrix[i, j], fmt),
+                ha="center",
+                va="center",
                 color="white" if matrix[i, j] > threshold else "black",
                 fontsize=9,
             )

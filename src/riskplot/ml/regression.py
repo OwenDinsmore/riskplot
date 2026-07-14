@@ -67,8 +67,14 @@ def pred_vs_actual(y_true: np.ndarray, y_pred: np.ndarray, *, ax: Any = None):
 
     ax = ensure_ax(ax, figsize=(5.5, 5.0))
     ax.scatter(true, pred, s=18, alpha=0.7, edgecolor="none")
-    ax.plot([lo - pad, hi + pad], [lo - pad, hi + pad], ls="--", color="0.5",
-            lw=1, label="y = x")
+    ax.plot(
+        [lo - pad, hi + pad],
+        [lo - pad, hi + pad],
+        ls="--",
+        color="0.5",
+        lw=1,
+        label="y = x",
+    )
     ax.set_xlim(lo - pad, hi + pad)
     ax.set_ylim(lo - pad, hi + pad)
     ax.set_aspect("equal", adjustable="box")
@@ -101,8 +107,14 @@ def qq_residuals(y_true: np.ndarray, y_pred: np.ndarray, *, ax: Any = None):
     # osm: theoretical quantiles, osr: ordered residuals; (slope, intercept, r).
     (osm, osr), (slope, intercept, _) = stats.probplot(residuals, dist="norm")
     ax.scatter(osm, osr, s=16, alpha=0.7, edgecolor="none")
-    ax.plot(osm, slope * osm + intercept, color="0.5", ls="--", lw=1,
-            label="normal reference")
+    ax.plot(
+        osm,
+        slope * osm + intercept,
+        color="0.5",
+        ls="--",
+        lw=1,
+        label="normal reference",
+    )
     ax.set_xlabel("Theoretical quantiles")
     ax.set_ylabel("Ordered residuals")
     ax.set_title("Normal Q-Q of residuals")

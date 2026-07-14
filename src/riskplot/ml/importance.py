@@ -99,8 +99,14 @@ def permutation_importance_plot(
     top_names = [names[i] for i in order][::-1]
 
     ax = ensure_ax(ax, figsize=(7.0, max(3.0, 0.35 * len(top_names) + 1)))
-    ax.barh(range(len(top_names)), top_means, xerr=top_stds,
-            color="#55a868", ecolor="0.4", capsize=3)
+    ax.barh(
+        range(len(top_names)),
+        top_means,
+        xerr=top_stds,
+        color="#55a868",
+        ecolor="0.4",
+        capsize=3,
+    )
     ax.set_yticks(range(len(top_names)))
     ax.set_yticklabels(top_names)
     ax.set_xlabel("Permutation importance")
