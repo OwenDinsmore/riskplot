@@ -345,12 +345,15 @@ class TestDocumentationExamples:
 
     def test_readme_examples(self):
         """Test examples from README work."""
-        # Basic example from README
+        # Basic example from README (long format: one row per observation).
+        rng = np.random.default_rng(0)
         data = pd.DataFrame({
-            'category': ['Portfolio A', 'Portfolio B', 'Portfolio C'],
-            'returns': [np.random.normal(0.05, 0.1, 100),
-                       np.random.normal(0.03, 0.08, 100),
-                       np.random.normal(0.07, 0.15, 100)]
+            'category': np.repeat(['Portfolio A', 'Portfolio B', 'Portfolio C'], 100),
+            'returns': np.concatenate([
+                rng.normal(0.05, 0.1, 100),
+                rng.normal(0.03, 0.08, 100),
+                rng.normal(0.07, 0.15, 100),
+            ]),
         })
 
         # This should work without error
@@ -413,7 +416,7 @@ class TestPerformance:
         initial_memory = process.memory_info().rss
 
         data = pd.DataFrame({
-            'category': ['A', 'B', 'C'],
+            'category': np.random.choice(['A', 'B', 'C'], 1000),
             'value': np.random.normal(0, 1, 1000)
         })
 

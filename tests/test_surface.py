@@ -195,11 +195,12 @@ class TestCorrelationSurface:
         assert isinstance(fig, go.Figure)
 
     def test_correlation_surface_no_plotly(self, correlation_matrix):
-        """Test correlation surface without plotly."""
-        with patch('riskplot.surface.HAS_PLOTLY', False):
+        """Test correlation surface raises without plotly."""
+        from riskplot.charts.surface import CorrelationSurface
+
+        with patch("riskplot.charts.surface.HAS_PLOTLY", False):
             with pytest.raises(ImportError):
-                from riskplot.surface import CorrelationSurface
-                CorrelationSurface()
+                CorrelationSurface().plot_correlation_surface(correlation_matrix)
 
 
 class TestConvenienceFunctions:

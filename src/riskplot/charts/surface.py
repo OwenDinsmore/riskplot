@@ -32,13 +32,21 @@ class SurfaceRiskPlot(RiskVisualization):
             raise ValueError(f"Missing columns: {missing}")
 
         # Extract coordinates
-        x, y, z = data[x_col].values, data[y_col].values, data[z_col].values
+        x = np.asarray(data[x_col].values, dtype=float)
+        y = np.asarray(data[y_col].values, dtype=float)
+        z = np.asarray(data[z_col].values, dtype=float)
+
+        # Drop rows with missing coordinates or values.
+        finite = np.isfinite(x) & np.isfinite(y) & np.isfinite(z)
+        x, y, z = x[finite], y[finite], z[finite]
+        if x.size == 0:
+            raise ValueError("No finite data points to plot")
 
         # Create grid
         xi = np.linspace(x.min(), x.max(), grid_resolution)
         yi = np.linspace(y.min(), y.max(), grid_resolution)
         xi_grid, yi_grid = np.meshgrid(xi, yi)
-        zi_grid = griddata((x, y), z, (xi_grid, yi_grid), method='linear')
+        zi_grid = self._interpolate_grid(x, y, z, xi_grid, yi_grid)
 
         self.surface_data = {'x_grid': xi_grid, 'y_grid': yi_grid, 'z_grid': zi_grid}
 
@@ -74,6 +82,25 @@ class SurfaceRiskPlot(RiskVisualization):
 
         ax.set_title(kwargs.get('title', 'Risk Surface'))
         return fig, ax
+
+    @staticmethod
+    def _interpolate_grid(x, y, z, xi_grid, yi_grid):
+        """Interpolate scattered points onto a grid, robust to degenerate input.
+
+        Linear interpolation needs a valid Delaunay triangulation, which fails
+        for collinear, duplicate or near-degenerate point sets. In those cases
+        we fall back to nearest-neighbour interpolation so the surface still
+        renders.
+        """
+        from scipy.spatial import QhullError
+
+        try:
+            grid = griddata((x, y), z, (xi_grid, yi_grid), method='linear')
+        except (QhullError, ValueError):
+            grid = None
+        if grid is None or not np.any(np.isfinite(grid)):
+            grid = griddata((x, y), z, (xi_grid, yi_grid), method='nearest')
+        return grid
 
     def plot_interactive(self, data, x_col, y_col, z_col, **kwargs):
         """Interactive plotly surface."""

@@ -38,7 +38,9 @@ def test_roc_auc_matches_reference(binary_scores):
     # Reference AUC via the Mann-Whitney U relation.
     pos = score[y == 1]
     neg = score[y == 0]
-    wins = (pos[:, None] > neg[None, :]).sum() + 0.5 * (pos[:, None] == neg[None, :]).sum()
+    wins = (pos[:, None] > neg[None, :]).sum() + 0.5 * (
+        pos[:, None] == neg[None, :]
+    ).sum()
     expected = wins / (pos.size * neg.size)
     assert ax.roc_auc == pytest.approx(expected, abs=1e-6)
     plt.close(ax.get_figure())
@@ -85,7 +87,9 @@ def test_calibration_plot_runs(binary_scores):
 
 def test_threshold_analysis_metrics(binary_scores):
     y, score = binary_scores
-    ax = ml.threshold_analysis(y, score, metrics=("precision", "recall", "f1", "accuracy"))
+    ax = ml.threshold_analysis(
+        y, score, metrics=("precision", "recall", "f1", "accuracy")
+    )
     assert len(ax.lines) == 4
     plt.close(ax.get_figure())
 

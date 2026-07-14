@@ -101,8 +101,10 @@ def ridge_plot(
     if group_col and group_col not in data.columns:
         raise ValueError(f"Group column '{group_col}' not found in data")
 
-    # Create mapping for categorical values if they're strings
-    if data[value_col].dtype == 'object':
+    # Create mapping for categorical values if they're strings. Uses a dtype
+    # check that also covers pandas' native string dtype (pandas >= 2.1), not
+    # just the legacy object dtype.
+    if not pd.api.types.is_numeric_dtype(data[value_col]):
         if category_order is None:
             unique_values = data[value_col].unique()
             # Try to sort intelligently for rating-like data
@@ -190,6 +192,11 @@ def ridge_plot(
                 continue
 
             values = subset[value_col].values
+            # Drop missing values (e.g. from a partial category_order mapping).
+            values = values[~np.isnan(np.asarray(values, dtype=float))]
+            # A KDE needs at least two distinct points; skip degenerate ridges.
+            if len(values) < 2 or np.ptp(values) == 0:
+                continue
 
             # Create KDE
             kde = gaussian_kde(values, bw_method=bandwidth)
@@ -213,13 +220,14 @@ def ridge_plot(
             # Mean marker
             if show_mean:
                 mean_val = values.mean()
-                y_mean = kde(mean_val) / kde(x).max() + y_base + y_shift
+                kde_max = float(kde(x).max())
+                y_mean = float(kde(mean_val)[0]) / kde_max + y_base + y_shift
                 ax.scatter(mean_val, y_mean, s=30, facecolor='white',
                           edgecolor='black', zorder=3)
 
             # Count label
             if show_count and (not group_col or group == group_configs[0][0]):
-                y_count = kde(value_max) / kde(x).max() + y_base
+                y_count = float(kde(value_max)[0]) / float(kde(x).max()) + y_base
                 ax.text(value_max, y_count + 0.05, str(len(values)),
                        ha='center', va='bottom', fontsize=8,
                        color='black', zorder=5)
