@@ -38,17 +38,8 @@ def test_ml_module_exposes_expected_api():
 # riskplot.ml is implemented; see tests/test_ml.py for its behavioural tests.
 
 
-# -- riskplot.geo point / cartogram maps (Phase 2 / 3) ----------------------
-
-
-def test_bubble_and_hexbin_are_scaffolded():
-    from riskplot.geo import bubble_map, hexbin_map
-
-    df = pd.DataFrame({"lat": [0.0], "lon": [0.0]})
-    with pytest.raises(NotImplementedError):
-        bubble_map(df)
-    with pytest.raises(NotImplementedError):
-        hexbin_map(df, lat="lat", lon="lon")
+# -- riskplot.geo cartogram map (Phase 3) -----------------------------------
+# bubble_map / hexbin_map are implemented; see tests/test_points.py.
 
 
 def test_cartogram_is_scaffolded():
