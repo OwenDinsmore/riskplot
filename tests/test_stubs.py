@@ -1,18 +1,16 @@
-"""Placeholder tests for Phase 2 / Phase 3 scaffolding.
+"""API-surface tests and remaining scaffolding checks.
 
-These modules ship typed signatures and docstrings now; their bodies raise
-``NotImplementedError`` until implemented.  The tests below pin that contract
-so the public API surface stays importable and stable, and so the tests turn
-into real behavioural tests as each function is filled in.
+Most of the v0.4 roadmap is now implemented (see test_ml.py, test_points.py and
+test_geo_ml.py). This module pins the public API surface of the subpackages and
+covers the pieces that are still scaffolded.
 """
 
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 import pytest
 
-# -- riskplot.ml (Phase 2) --------------------------------------------------
+# -- riskplot.ml (implemented; behavioural tests in test_ml.py) -------------
 
 
 def test_ml_module_exposes_expected_api():
@@ -35,11 +33,7 @@ def test_ml_module_exposes_expected_api():
         assert hasattr(ml, name)
 
 
-# riskplot.ml is implemented; see tests/test_ml.py for its behavioural tests.
-
-
-# -- riskplot.geo cartogram map (Phase 3) -----------------------------------
-# bubble_map / hexbin_map are implemented; see tests/test_points.py.
+# -- riskplot.geo.cartogram (still scaffolded, Phase 3) ---------------------
 
 
 def test_cartogram_is_scaffolded():
@@ -50,7 +44,7 @@ def test_cartogram_is_scaffolded():
         cartogram(s)
 
 
-# -- riskplot.geo.ml (Phase 3) ----------------------------------------------
+# -- riskplot.geo.ml (implemented; behavioural tests in test_geo_ml.py) -----
 
 
 def test_geo_ml_module_exposes_expected_api():
@@ -69,37 +63,3 @@ def test_geo_ml_module_exposes_expected_api():
         "GetisOrdResult",
     ]:
         assert hasattr(gml, name)
-
-
-def test_spatial_splitters_scaffolded():
-    from riskplot.geo.ml import LeaveRegionOut, SpatialBlockCV
-
-    cv = SpatialBlockCV(n_splits=3)
-    assert cv.get_n_splits() == 3
-    with pytest.raises(NotImplementedError):
-        list(cv.split(np.zeros((4, 2))))
-    with pytest.raises(NotImplementedError):
-        list(LeaveRegionOut("region").split(np.zeros((4, 2))))
-
-
-def test_residual_maps_scaffolded():
-    from riskplot.geo.ml import pred_vs_actual_maps, residual_choropleth
-
-    y = np.array([1.0, 2.0])
-    geo = pd.Series(["USA", "CAN"])
-    with pytest.raises(NotImplementedError):
-        residual_choropleth(y, y, geo)
-    with pytest.raises(NotImplementedError):
-        pred_vs_actual_maps(y, y, geo)
-
-
-def test_autocorr_requires_spatial_extra():
-    from riskplot.geo.ml import getis_ord, morans_i
-
-    y = np.array([1.0, 2.0])
-    geo = pd.Series(["USA", "CAN"])
-    # libpysal/esda are not installed -> friendly ImportError before any work.
-    with pytest.raises((ImportError, NotImplementedError)):
-        morans_i(y, geo)
-    with pytest.raises((ImportError, NotImplementedError)):
-        getis_ord(y, geo)

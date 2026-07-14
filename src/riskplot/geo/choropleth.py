@@ -73,6 +73,7 @@ def choropleth(
     legend: bool = True,
     edgecolor: str = "#666666",
     linewidth: float = 0.3,
+    breaks: np.ndarray | None = None,
 ):
     """Render a country choropleth.
 
@@ -111,6 +112,9 @@ def choropleth(
         Country border colour (matplotlib backend).
     linewidth : float, default 0.3
         Country border width (matplotlib backend).
+    breaks : numpy.ndarray, optional
+        Explicit class break edges. When given, ``scheme`` and ``k`` are
+        ignored. Useful for rendering several maps on a shared colour scale.
 
     Returns
     -------
@@ -135,6 +139,7 @@ def choropleth(
             legend,
             edgecolor,
             linewidth,
+            breaks,
         )
     raise ValueError(f"Unknown backend {backend!r}; expected 'matplotlib' or 'plotly'")
 
@@ -196,6 +201,7 @@ def _choropleth_matplotlib(
     legend: bool,
     edgecolor: str,
     linewidth: float,
+    breaks: np.ndarray | None = None,
 ):
     import matplotlib.pyplot as plt
     from matplotlib.collections import PatchCollection
@@ -203,7 +209,10 @@ def _choropleth_matplotlib(
 
     geometry: WorldGeometry = load_world("bundled")
     values = series.to_numpy(dtype=float)
-    breaks = compute_breaks(values, scheme, k)
+    if breaks is None:
+        breaks = compute_breaks(values, scheme, k)
+    else:
+        breaks = np.asarray(breaks, dtype=float)
     colormap = plt.get_cmap(cmap, max(len(breaks) - 1, 1))
 
     if ax is None:
