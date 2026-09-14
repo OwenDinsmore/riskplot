@@ -87,7 +87,7 @@ class RiskVisualization(ABC):
 
     def _apply_color_scheme(self, values: np.ndarray, colormap: str = None) -> np.ndarray:
         """Apply color scheme to values."""
-        cmap = plt.cm.get_cmap(colormap or self.config.colormap)
+        cmap = plt.get_cmap(colormap or self.config.colormap)
         norm = mcolors.Normalize(vmin=values.min(), vmax=values.max())
         return cmap(norm(values))
 
