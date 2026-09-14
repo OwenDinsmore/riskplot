@@ -111,7 +111,10 @@ class RiskHeatmap(RiskVisualization):
                 for j in range(len(heatmap_data.columns)):
                     value = heatmap_data.iloc[i, j]
                     if not np.isnan(value):
-                        text_color = 'white' if abs(value) > 0.5 else 'black'
+                        # Pick the text color from the rendered cell's brightness
+                        r, g, b, _ = im.cmap(im.norm(value))
+                        luminance = 0.299 * r + 0.587 * g + 0.114 * b
+                        text_color = 'black' if luminance > 0.5 else 'white'
                         ax.text(j, i, format(value, fmt),
                                ha='center', va='center', color=text_color)
 
