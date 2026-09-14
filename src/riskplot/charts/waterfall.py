@@ -113,10 +113,10 @@ class WaterfallChart(RiskVisualization):
         for i, value in enumerate(values):
             if i == 0 and start_value is not None:  # Start bar
                 colors.append(total_color)
-                bottoms.append(0)
+                bottoms.append(min(value, 0))
             elif i == len(values) - 1:  # Total bar
                 colors.append(total_color)
-                bottoms.append(0)
+                bottoms.append(min(value, 0))
             else:  # Regular bars
                 if value >= 0:
                     colors.append(positive_color)
@@ -138,6 +138,7 @@ class WaterfallChart(RiskVisualization):
 
         # Add value labels
         if show_values:
+            largest = max(abs(v) for v in values)
             for i, (bar, value) in enumerate(zip(bars, values)):
                 height = bar.get_height()
                 y_pos = bar.get_y() + height / 2
@@ -148,7 +149,7 @@ class WaterfallChart(RiskVisualization):
 
                 ax.text(bar.get_x() + bar.get_width()/2, y_pos, label,
                        ha='center', va='center', fontweight='bold',
-                       color='white' if height > max(values) * 0.1 else 'black')
+                       color='white' if height > largest * 0.1 else 'black')
 
         # Customize plot
         ax.set_xticks(x_positions)
