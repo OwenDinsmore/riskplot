@@ -5,6 +5,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `compute_drawdown`, `max_drawdown_period` and `rolling_var` helpers
+  (exported from `riskplot` and `riskplot.charts`).
+- `DrawdownChart.plot(value_type="level" | "returns")`.
+
+### Fixed
+
+- `DrawdownChart` compounded positive level series (prices, portfolio value)
+  with `cumprod()`, overflowing to `inf`; levels are now used as-is.
+- `DrawdownChart(show_underwater=False)` returned `(fig, (fig, ax))`.
+- `DrawdownChart` max-drawdown highlight mixed index labels with positions
+  (wrong span or `IndexError` on unsorted/non-range indexes) and ended at the
+  post-trough high instead of the recovery date.
+- `VaRTimeSeries` breaches are now out-of-sample: VaR on each date uses only
+  prior returns. It also no longer fails with more than three confidence levels.
+- `examples/drawdown_chart_example.py` used a non-existent call signature.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML

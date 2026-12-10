@@ -36,17 +36,20 @@ def main():
     # Create sample drawdown data
     data = create_sample_data()
 
-    # Create drawdown chart
-    fig, ax = riskplot.DrawdownChart(
+    # Create drawdown chart from the portfolio value (a level series).
+    # For a column of periodic returns, pass value_type='returns' instead.
+    fig, (ax_value, ax_underwater) = riskplot.DrawdownChart().plot(
         data,
         date_col='Date',
-        drawdown_col='Drawdown',
+        value_col='Portfolio_Value',
+        value_type='level',
         title='Portfolio Drawdown Analysis'
     )
 
-    # Customize plot
-    ax.set_ylabel('Drawdown (%)')
-    plt.tight_layout()
+    peak, trough, recovery = riskplot.max_drawdown_period(data['Portfolio_Value'])
+    print(f"Max drawdown {data['Drawdown'].min():.1%}: peak {data['Date'][peak]:%Y-%m-%d}, "
+          f"trough {data['Date'][trough]:%Y-%m-%d}, "
+          f"recovery {'none yet' if recovery is None else f'{data.Date[recovery]:%Y-%m-%d}'}")
 
     # Save plot
     plt.savefig('drawdown_chart_example.png', dpi=300, bbox_inches='tight')
