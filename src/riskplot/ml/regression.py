@@ -25,12 +25,13 @@ def residual_plot(y_true: np.ndarray, y_pred: np.ndarray, *, ax: Any = None):
     ax : matplotlib.axes.Axes, optional
         Existing axes to draw on.
 
+    Pairs where either value is NaN or infinite are dropped.
+
     Returns
     -------
     matplotlib.axes.Axes
     """
-    true = as_1d_float(y_true)
-    pred = as_1d_float(y_pred)
+    true, pred = _paired_finite(y_true, y_pred)
     residuals = true - pred
 
     ax = ensure_ax(ax, figsize=(6.5, 4.5))
@@ -55,11 +56,11 @@ def pred_vs_actual(y_true: np.ndarray, y_pred: np.ndarray, *, ax: Any = None):
     Returns
     -------
     matplotlib.axes.Axes
-        The axes, with ``r_squared`` set as an attribute.
+        The axes, with ``r_squared``, ``rmse`` and ``mae`` set as attributes.
     """
-    true = as_1d_float(y_true)
-    pred = as_1d_float(y_pred)
+    true, pred = _paired_finite(y_true, y_pred)
     r2 = _r_squared(true, pred)
+    err = true - pred
 
     lo = float(min(true.min(), pred.min()))
     hi = float(max(true.max(), pred.max()))
@@ -83,6 +84,8 @@ def pred_vs_actual(y_true: np.ndarray, y_pred: np.ndarray, *, ax: Any = None):
     ax.set_title(f"Predicted vs actual (R² = {r2:.3f})")
     ax.legend(loc="upper left", frameon=False)
     ax.r_squared = r2
+    ax.rmse = float(np.sqrt(np.mean(err**2)))
+    ax.mae = float(np.mean(np.abs(err)))
     return ax
 
 
@@ -102,7 +105,8 @@ def qq_residuals(y_true: np.ndarray, y_pred: np.ndarray, *, ax: Any = None):
     """
     from scipy import stats
 
-    residuals = as_1d_float(y_true) - as_1d_float(y_pred)
+    true, pred = _paired_finite(y_true, y_pred, min_size=2)
+    residuals = true - pred
     ax = ensure_ax(ax, figsize=(5.5, 5.0))
     # osm: theoretical quantiles, osr: ordered residuals; (slope, intercept, r).
     (osm, osr), (slope, intercept, _) = stats.probplot(residuals, dist="norm")
@@ -122,9 +126,36 @@ def qq_residuals(y_true: np.ndarray, y_pred: np.ndarray, *, ax: Any = None):
     return ax
 
 
+def _paired_finite(y_true, y_pred, *, min_size: int = 1):
+    """Coerce, length-check and drop pairs where either value is non-finite.
+
+    Raises
+    ------
+    ValueError
+        If the inputs differ in length or fewer than ``min_size`` finite pairs
+        remain.
+    """
+    true = as_1d_float(y_true)
+    pred = as_1d_float(y_pred)
+    if true.shape != pred.shape:
+        raise ValueError(
+            "y_true and y_pred must have the same length; "
+            f"got {true.size} and {pred.size}"
+        )
+    keep = np.isfinite(true) & np.isfinite(pred)
+    true, pred = true[keep], pred[keep]
+    if true.size < min_size:
+        raise ValueError(
+            f"Need at least {min_size} finite (y_true, y_pred) pair(s); got {true.size}"
+        )
+    return true, pred
+
+
 def _r_squared(true: np.ndarray, pred: np.ndarray) -> float:
     ss_res = float(np.sum((true - pred) ** 2))
     ss_tot = float(np.sum((true - true.mean()) ** 2))
     if ss_tot == 0:
-        return 0.0
+        # Constant target: R² is undefined.  Follow scikit-learn's
+        # ``force_finite`` convention -- perfect predictions score 1, else 0.
+        return 1.0 if ss_res == 0 else 0.0
     return 1.0 - ss_res / ss_tot
