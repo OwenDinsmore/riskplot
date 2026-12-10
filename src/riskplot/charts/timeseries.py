@@ -128,6 +128,102 @@ class TimeSeriesRiskPlot(RiskVisualization):
         return fig, ax
 
 
+_VALUE_TYPES = ("level", "returns")
+
+
+def compute_drawdown(values, value_type: str = "level") -> pd.DataFrame:
+    """Cumulative value, running peak and drawdown for a series.
+
+    Parameters
+    ----------
+    values : array-like or pd.Series
+        Either a positive level series (prices, NAV, portfolio value) or
+        simple periodic returns (``0.01`` = +1%), depending on ``value_type``.
+        Must already be in time order.
+    value_type : {"level", "returns"}, default "level"
+        ``"level"`` uses the values as-is; ``"returns"`` compounds them into a
+        wealth index starting at 1 via ``(1 + r).cumprod()``.
+
+    Returns
+    -------
+    pd.DataFrame
+        Columns ``cumulative``, ``running_max`` and ``drawdown`` (a fraction
+        <= 0, e.g. ``-0.2`` for a 20% drawdown), on the input's index.
+    """
+    if value_type not in _VALUE_TYPES:
+        raise ValueError(
+            f"value_type must be one of {_VALUE_TYPES}, got {value_type!r}"
+        )
+    s = pd.Series(values, dtype=float)
+    if s.isna().any() or not np.isfinite(s.to_numpy()).all():
+        raise ValueError("values must be finite; drop or fill NaN/inf first")
+    if value_type == "returns":
+        if (s <= -1).any():
+            raise ValueError("returns must be > -1 (a -100% return wipes out the series)")
+        cumulative = (1.0 + s).cumprod()
+    else:
+        if (s <= 0).any():
+            raise ValueError(
+                "level series must be strictly positive for a percentage drawdown; "
+                "pass value_type='returns' for return series"
+            )
+        cumulative = s
+    running_max = cumulative.cummax()
+    drawdown = cumulative / running_max - 1.0
+    return pd.DataFrame(
+        {"cumulative": cumulative, "running_max": running_max, "drawdown": drawdown}
+    )
+
+
+def max_drawdown_period(cumulative) -> tuple[int, int, int | None]:
+    """Positions of the peak, trough and recovery of the maximum drawdown.
+
+    Parameters
+    ----------
+    cumulative : array-like
+        Cumulative value series in time order.
+
+    Returns
+    -------
+    (peak, trough, recovery) : tuple of int positions
+        ``peak`` is the last high before the deepest trough, ``trough`` the
+        position of the deepest drawdown, and ``recovery`` the first position
+        after the trough where the value is back at or above the peak
+        (``None`` if it never recovers). With no drawdown at all, all three
+        point at position 0 and ``recovery`` is 0.
+    """
+    c = np.asarray(cumulative, dtype=float)
+    if c.size == 0:
+        raise ValueError("cumulative must not be empty")
+    running_max = np.maximum.accumulate(c)
+    dd = c / running_max - 1.0
+    trough = int(np.argmin(dd))
+    if dd[trough] >= 0:
+        return 0, 0, 0
+    peak_value = running_max[trough]
+    # Last position at or before the trough where the peak value was set.
+    peak = int(np.flatnonzero(c[: trough + 1] >= peak_value)[-1])
+    after = np.flatnonzero(c[trough + 1 :] >= peak_value)
+    recovery = int(trough + 1 + after[0]) if after.size else None
+    return peak, trough, recovery
+
+
+def rolling_var(returns, confidence: float = 0.95, window: int = 252) -> pd.Series:
+    """Historical-simulation VaR known *before* each observation.
+
+    The value at position ``t`` is the ``1 - confidence`` quantile of the
+    ``window`` returns strictly before ``t``, so comparing ``returns[t]``
+    against it is an honest out-of-sample breach test (the current return
+    never sets its own threshold). The first ``window`` values are NaN.
+    """
+    if not 0 < confidence < 1:
+        raise ValueError(f"confidence must be in (0, 1), got {confidence}")
+    if window < 1:
+        raise ValueError(f"window must be >= 1, got {window}")
+    r = pd.Series(returns, dtype=float)
+    return r.rolling(window=window).quantile(1 - confidence).shift(1)
+
+
 class VaRTimeSeries(TimeSeriesRiskPlot):
     """Value at Risk time series visualization."""
 
@@ -154,7 +250,9 @@ class VaRTimeSeries(TimeSeriesRiskPlot):
         confidence_levels : list, default [0.95, 0.99]
             VaR confidence levels
         window : int, default 252
-            Rolling window for VaR calculation
+            Rolling window for VaR calculation. VaR on each date uses only the
+            ``window`` returns before it (see :func:`rolling_var`), so breaches
+            are out-of-sample.
         **kwargs
             Additional arguments
 
@@ -166,12 +264,17 @@ class VaRTimeSeries(TimeSeriesRiskPlot):
 
         data = data.copy()
         data[date_col] = pd.to_datetime(data[date_col])
-        data = data.sort_values(date_col)
+        data = data.sort_values(date_col).reset_index(drop=True)
 
-        colors = ['red', 'darkred', 'maroon']
+        base_colors = ['red', 'darkred', 'maroon']
+        colors = [base_colors[i % len(base_colors)] for i in range(len(confidence_levels))]
+        var_by_level = {
+            conf_level: rolling_var(data[returns_col], conf_level, window)
+            for conf_level in confidence_levels
+        }
 
         for i, conf_level in enumerate(confidence_levels):
-            var_values = data[returns_col].rolling(window=window).quantile(1 - conf_level)
+            var_values = var_by_level[conf_level]
             label = f'VaR {conf_level:.0%}'
 
             ax.plot(data[date_col], var_values, color=colors[i],
@@ -186,7 +289,7 @@ class VaRTimeSeries(TimeSeriesRiskPlot):
 
         # Highlight VaR breaches
         for i, conf_level in enumerate(confidence_levels):
-            var_values = data[returns_col].rolling(window=window).quantile(1 - conf_level)
+            var_values = var_by_level[conf_level]
             breaches = data[returns_col] < var_values
             if breaches.any():
                 breach_dates = data[date_col][breaches]
@@ -218,6 +321,7 @@ class DrawdownChart(TimeSeriesRiskPlot):
         value_col: str,
         show_underwater: bool = True,
         highlight_max_dd: bool = True,
+        value_type: str = "level",
         **kwargs
     ) -> tuple[plt.Figure, plt.Axes]:
         """
@@ -230,32 +334,40 @@ class DrawdownChart(TimeSeriesRiskPlot):
         date_col : str
             Date column
         value_col : str
-            Value column
+            Value column: a positive level series (price, NAV, portfolio
+            value) or simple periodic returns, per ``value_type``. Rows with a
+            missing value are dropped.
         show_underwater : bool, default True
             Whether to show underwater plot
         highlight_max_dd : bool, default True
-            Whether to highlight maximum drawdown
+            Whether to highlight maximum drawdown (peak to recovery, or to the
+            end of the data if it has not recovered)
+        value_type : {"level", "returns"}, default "level"
+            How to read ``value_col``; ``"returns"`` compounds the returns into
+            a wealth index starting at 1. See :func:`compute_drawdown`.
         **kwargs
-            Additional arguments
+            Additional arguments (``figsize``, ``title``)
 
         Returns
         -------
-        fig, ax : matplotlib Figure and Axes
+        fig, (ax_value, ax_underwater) when ``show_underwater`` else fig, ax
         """
+        self._validate_data(data, [date_col, value_col])
+        data = data.copy()
+        data[date_col] = pd.to_datetime(data[date_col])
+        data = data.dropna(subset=[value_col]).sort_values(date_col).reset_index(drop=True)
+        if data.empty:
+            raise ValueError(f"no non-missing values in column '{value_col}'")
+        dd = compute_drawdown(data[value_col], value_type=value_type)
+        cumulative = dd["cumulative"]
+        running_max = dd["running_max"]
+        drawdown = dd["drawdown"]
+
         if show_underwater:
             fig, (ax1, ax2) = plt.subplots(2, 1, figsize=kwargs.get('figsize', (12, 10)),
                                           sharex=True, gridspec_kw={'height_ratios': [2, 1]})
         else:
             fig, ax1 = plt.subplots(figsize=kwargs.get('figsize', (12, 6)))
-
-        data = data.copy()
-        data[date_col] = pd.to_datetime(data[date_col])
-        data = data.sort_values(date_col)
-
-        # Calculate cumulative values and drawdowns
-        cumulative = data[value_col].cumprod() if data[value_col].min() > 0 else data[value_col].cumsum()
-        running_max = cumulative.expanding().max()
-        drawdown = (cumulative - running_max) / running_max
 
         # Main price chart
         ax1.plot(data[date_col], cumulative, 'b-', linewidth=2, label='Cumulative Value')
@@ -263,16 +375,15 @@ class DrawdownChart(TimeSeriesRiskPlot):
 
         # Highlight maximum drawdown period
         if highlight_max_dd:
-            max_dd_idx = drawdown.idxmin()
-            max_dd_start = running_max[:max_dd_idx].idxmax()
-            max_dd_end = cumulative[max_dd_idx:].idxmax()
-
-            ax1.axvspan(data[date_col].iloc[max_dd_start],
-                       data[date_col].iloc[max_dd_end],
-                       alpha=0.2, color='red', label='Max Drawdown Period')
+            peak, trough, recovery = max_drawdown_period(cumulative)
+            if trough > peak:
+                end = recovery if recovery is not None else len(data) - 1
+                ax1.axvspan(data[date_col].iloc[peak],
+                           data[date_col].iloc[end],
+                           alpha=0.2, color='red', label='Max Drawdown Period')
 
         ax1.set_ylabel('Cumulative Value')
-        ax1.set_title('Drawdown Analysis')
+        ax1.set_title(kwargs.get('title', 'Drawdown Analysis'))
         ax1.legend()
         ax1.grid(True, alpha=0.3)
 
@@ -299,7 +410,9 @@ class DrawdownChart(TimeSeriesRiskPlot):
         plt.setp(bottom_ax.xaxis.get_majorticklabels(), rotation=45)
 
         plt.tight_layout()
-        return fig, (ax1, ax2) if show_underwater else (fig, ax1)
+        if show_underwater:
+            return fig, (ax1, ax2)
+        return fig, ax1
 
 
 def rolling_risk_metrics(

@@ -27,7 +27,10 @@ from .timeseries import (
     DrawdownChart,
     TimeSeriesRiskPlot,
     VaRTimeSeries,
+    compute_drawdown,
+    max_drawdown_period,
     rolling_risk_metrics,
+    rolling_var,
 )
 from .waterfall import (
     WaterfallChart,
@@ -58,6 +61,9 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "compute_drawdown",
+    "max_drawdown_period",
+    "rolling_var",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are
