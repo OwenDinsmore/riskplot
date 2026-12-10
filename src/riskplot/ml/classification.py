@@ -13,12 +13,11 @@ from typing import Any
 import numpy as np
 
 from ._common import (
-    as_1d_float,
     auc,
     binary_pr,
     binary_roc,
-    check_binary_targets,
     ensure_ax,
+    paired_binary,
 )
 
 __all__ = [
@@ -83,7 +82,8 @@ def pr_curve(y_true: np.ndarray, y_score: np.ndarray, *, ax: Any = None):
     precision, recall, _ = binary_pr(y_true, y_score)
     # Average precision as the step-wise area under the PR curve.
     ap = float(np.sum(np.diff(recall) * precision[1:]))
-    baseline = float(check_binary_targets(y_true).mean())
+    # Prevalence over the same complete rows the curve was computed on.
+    baseline = float(paired_binary(y_true, y_score)[0].mean())
 
     ax = ensure_ax(ax)
     ax.plot(recall, precision, lw=2, label=f"PR (AP = {ap:.3f})")
@@ -189,19 +189,38 @@ def calibration_plot(
     Returns
     -------
     matplotlib.axes.Axes
+        The axes, with ``calibration`` set to a dict of per-bin arrays
+        (``mean_predicted``, ``fraction_positive``, ``count``) for the
+        non-empty bins.
+
+    Raises
+    ------
+    ValueError
+        If ``n_bins < 1``, the lengths differ, or a probability lies outside
+        ``[0, 1]`` (beyond float rounding).
     """
-    y = check_binary_targets(y_true)
-    prob = as_1d_float(y_prob)
+    if n_bins < 1:
+        raise ValueError(f"n_bins must be >= 1; got {n_bins}")
+    y, prob = paired_binary(y_true, y_prob, score_name="y_prob")
+    if prob.min() < -1e-9 or prob.max() > 1 + 1e-9:
+        raise ValueError(
+            "calibration_plot expects probabilities in [0, 1]; got values in "
+            f"[{prob.min():.4g}, {prob.max():.4g}]. Pass predict_proba output, not "
+            "raw scores or logits."
+        )
+    prob = np.clip(prob, 0.0, 1.0)
     edges = np.linspace(0.0, 1.0, n_bins + 1)
     bin_ids = np.clip(np.digitize(prob, edges[1:-1]), 0, n_bins - 1)
 
     mean_pred = []
     frac_pos = []
+    counts = []
     for b in range(n_bins):
         mask = bin_ids == b
         if mask.any():
             mean_pred.append(prob[mask].mean())
             frac_pos.append(y[mask].mean())
+            counts.append(int(mask.sum()))
 
     ax = ensure_ax(ax)
     ax.plot([0, 1], [0, 1], ls="--", color="0.6", lw=1, label="perfectly calibrated")
@@ -212,6 +231,11 @@ def calibration_plot(
     ax.set_ylabel("Observed frequency")
     ax.set_title("Calibration")
     ax.legend(loc="upper left", frameon=False)
+    ax.calibration = {
+        "mean_predicted": np.asarray(mean_pred),
+        "fraction_positive": np.asarray(frac_pos),
+        "count": np.asarray(counts),
+    }
     return ax
 
 
@@ -242,8 +266,7 @@ def threshold_analysis(
     -------
     matplotlib.axes.Axes
     """
-    y = check_binary_targets(y_true)
-    score = as_1d_float(y_score)
+    y, score = paired_binary(y_true, y_score)
     thresholds = np.linspace(score.min(), score.max(), n_thresholds)
 
     curves: dict[str, list[float]] = {m: [] for m in metrics}

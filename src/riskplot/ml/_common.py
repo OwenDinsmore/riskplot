@@ -52,7 +52,43 @@ def _isnan(y: np.ndarray) -> np.ndarray:
     try:
         return np.isnan(y.astype(float))
     except (TypeError, ValueError):
-        return np.zeros(y.shape, dtype=bool)
+        # Object / string labels: only None and float NaN count as missing.
+        return np.array(
+            [v is None or (isinstance(v, float) and np.isnan(v)) for v in y.ravel()],
+            dtype=bool,
+        ).reshape(y.shape)
+
+
+def paired_binary(
+    y_true: Any, y_score: Any, *, score_name: str = "y_score"
+) -> tuple[np.ndarray, np.ndarray]:
+    """Validate and align binary labels with per-sample scores.
+
+    Both inputs are flattened to 1-D and must have the same length. Rows where
+    either the label or the score is missing (NaN / None) are dropped together,
+    so a missing label is never silently counted as the negative class and a
+    NaN score never corrupts the threshold sweep.
+
+    Returns
+    -------
+    y, score : numpy.ndarray
+        0/1 float labels (larger original value = positive) and float scores.
+
+    Raises
+    ------
+    ValueError
+        On a length mismatch, more than two label values, or no complete rows.
+    """
+    y = np.asarray(y_true).ravel()
+    score = as_1d_float(y_score)
+    if y.size != score.size:
+        raise ValueError(
+            f"y_true and {score_name} must have the same length; got {y.size} and {score.size}"
+        )
+    keep = ~_isnan(y) & ~np.isnan(score)
+    if not keep.any():
+        raise ValueError(f"No rows with both a label and a finite {score_name}")
+    return check_binary_targets(y[keep]), score[keep]
 
 
 def binary_roc(y_true: np.ndarray, y_score: np.ndarray):
@@ -64,8 +100,7 @@ def binary_roc(y_true: np.ndarray, y_score: np.ndarray):
         False-positive rate, true-positive rate, and the score thresholds, with
         a leading ``(0, 0)`` point.
     """
-    y = check_binary_targets(y_true)
-    score = as_1d_float(y_score)
+    y, score = paired_binary(y_true, y_score)
     order = np.argsort(-score, kind="mergesort")
     y = y[order]
     score = score[order]
@@ -94,8 +129,7 @@ def binary_pr(y_true: np.ndarray, y_score: np.ndarray):
     -------
     precision, recall, thresholds : numpy.ndarray
     """
-    y = check_binary_targets(y_true)
-    score = as_1d_float(y_score)
+    y, score = paired_binary(y_true, y_score)
     order = np.argsort(-score, kind="mergesort")
     y = y[order]
     score = score[order]
@@ -120,6 +154,12 @@ def binary_pr(y_true: np.ndarray, y_score: np.ndarray):
 
 
 def auc(x: np.ndarray, y: np.ndarray) -> float:
-    """Area under a curve via the trapezoidal rule, x need not be sorted."""
-    order = np.argsort(x)
+    """Area under a curve via the trapezoidal rule, x need not be sorted.
+
+    The sort is stable: points that share an ``x`` (the vertical steps of an
+    ROC curve) keep their input order. An unstable sort may reorder them and
+    integrate the wrong ``y`` on the next segment, which skewed ROC-AUC by
+    ~1e-4 on continuous scores and differed across numpy versions.
+    """
+    order = np.argsort(x, kind="stable")
     return float(np.trapezoid(np.asarray(y)[order], np.asarray(x)[order]))
