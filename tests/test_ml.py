@@ -42,9 +42,9 @@ def test_roc_auc_matches_reference(binary_scores):
         pos[:, None] == neg[None, :]
     ).sum()
     expected = wins / (pos.size * neg.size)
-    # The trapezoidal AUC equals the Mann-Whitney statistic mathematically;
-    # allow slack for cross-platform / numpy-version floating-point differences.
-    assert ax.roc_auc == pytest.approx(expected, abs=3e-3)
+    # The trapezoidal AUC equals the Mann-Whitney statistic exactly once tied
+    # FPR points keep their order (stable sort in ``auc``).
+    assert ax.roc_auc == pytest.approx(expected, abs=1e-12)
     assert 0.0 <= ax.roc_auc <= 1.0
     plt.close(ax.get_figure())
 

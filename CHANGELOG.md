@@ -5,6 +5,29 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `riskplot.ml.roc_curve`: ROC-AUC now matches the Mann-Whitney statistic (and
+  scikit-learn) exactly. `auc()` used an unstable sort, so points with equal
+  false-positive rate could be reordered and the trapezoid integrated the wrong
+  true-positive rate. The error was ~1e-4 on continuous scores and varied across
+  numpy versions (the cause of the earlier "version-fragile AUC assertion").
+- Classification plots (`roc_curve`, `pr_curve`, `calibration_plot`,
+  `threshold_analysis`) validate their inputs. Mismatched `y_true` / score
+  lengths raise `ValueError` instead of failing deep in numpy or truncating
+  silently. Rows with a missing label (NaN / None) or NaN score are dropped as
+  a pair, where a missing label used to count as the negative class. The PR
+  baseline uses the same rows.
+- `calibration_plot` raises a clear error for scores outside `[0, 1]` (for
+  example logits) and for `n_bins < 1`, instead of piling them into the edge bins.
+
+### Added
+
+- `calibration_plot` sets `ax.calibration` (per-bin `mean_predicted`,
+  `fraction_positive`, `count`), like `roc_curve` sets `ax.roc_auc`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
