@@ -2,7 +2,7 @@
 Ridge plot functionality for categorical data visualization.
 """
 
-from typing import Dict, List, Optional, Tuple, Union
+import warnings
 
 import matplotlib.cm as cm
 import matplotlib.pyplot as plt
@@ -28,6 +28,7 @@ def ridge_plot(
     show_mean: bool = True,
     show_count: bool = True,
     alpha: float = 0.7,
+    value_order: list | None = None,
     **kwargs
 ) -> tuple[plt.Figure, plt.Axes]:
     """
@@ -44,7 +45,8 @@ def ridge_plot(
     group_col : str, optional
         Name of column containing group information for dual ridges
     category_order : list, optional
-        Custom order for categories. If None, will be determined by sort_by_mean
+        Custom bottom-to-top order for the categories (ridges). If None, it is
+        determined by ``sort_by_mean``. Categories not listed are not drawn.
     sort_by_mean : bool, default True
         Whether to sort categories by mean value
     figsize : tuple, default (10, 6)
@@ -65,6 +67,12 @@ def ridge_plot(
         Whether to show count labels
     alpha : float, default 0.7
         Grid transparency
+    value_order : list, optional
+        Low-to-high order of the levels of a non-numeric ``value_col`` (e.g.
+        ``['ccc', 'b', 'bb', 'bbb']``). If None, rating-like scales (S&P/Fitch,
+        Moody's, letter grades, risk levels) are recognised automatically and
+        anything else is sorted alphabetically. Values not listed are dropped.
+        Missing values (NaN/None) are always ignored.
     **kwargs
         Additional arguments passed to matplotlib
 
@@ -101,32 +109,55 @@ def ridge_plot(
     if group_col and group_col not in data.columns:
         raise ValueError(f"Group column '{group_col}' not found in data")
 
+    # Backward compatibility: ``category_order`` used to double as the order of
+    # string *values*. If it clearly lists value levels rather than categories,
+    # honour the old meaning but warn.
+    if (
+        value_order is None
+        and category_order is not None
+        and not pd.api.types.is_numeric_dtype(data[value_col])
+    ):
+        cat_levels = set(data[category_col].dropna().unique())
+        val_levels = set(data[value_col].dropna().unique())
+        if (
+            category_order
+            and set(category_order) <= val_levels
+            and not set(category_order) & cat_levels
+        ):
+            warnings.warn(
+                "category_order lists levels of value_col, not categories; "
+                "pass them as value_order= instead. This fallback will be "
+                "removed in a future release.",
+                FutureWarning,
+                stacklevel=2,
+            )
+            value_order, category_order = list(category_order), None
+
     # Create mapping for categorical values if they're strings. Uses a dtype
     # check that also covers pandas' native string dtype (pandas >= 2.1), not
     # just the legacy object dtype.
     if not pd.api.types.is_numeric_dtype(data[value_col]):
-        if category_order is None:
-            unique_values = data[value_col].unique()
-            # Try to sort intelligently for rating-like data
+        if value_order is None:
+            # NaN/None must not take part in sorting (mixed str/float sort
+            # raises TypeError) nor get a tick of their own.
+            unique_values = list(data[value_col].dropna().unique())
             if all(isinstance(v, str) for v in unique_values):
-                # Handle rating-like strings
-                try:
-                    sorted_values = _sort_rating_strings(unique_values)
-                    value_mapping = {v: i+1 for i, v in enumerate(sorted_values)}
-                except Exception:
-                    # Fallback to alphabetical
-                    sorted_values = sorted(unique_values)
-                    value_mapping = {v: i+1 for i, v in enumerate(sorted_values)}
+                sorted_values = _sort_rating_strings(unique_values)
             else:
-                sorted_values = sorted(unique_values)
-                value_mapping = {v: i+1 for i, v in enumerate(sorted_values)}
+                try:
+                    sorted_values = sorted(unique_values)
+                except TypeError:
+                    sorted_values = sorted(unique_values, key=str)
         else:
-            value_mapping = {v: i+1 for i, v in enumerate(category_order)}
+            if len(set(value_order)) != len(list(value_order)):
+                raise ValueError("value_order contains duplicate entries")
+            sorted_values = list(value_order)
+        value_mapping = {v: i + 1 for i, v in enumerate(sorted_values)}
 
-        # Convert categorical values to numeric
+        # Convert categorical values to numeric (unmapped -> NaN, dropped below)
         data = data.copy()
-        data[value_col] = data[value_col].map(value_mapping)
-        value_min, value_max = 1, len(value_mapping)
+        data[value_col] = data[value_col].map(value_mapping).astype(float)
+        value_min, value_max = 1, max(len(value_mapping), 1)
         value_labels = list(value_mapping.keys())
         value_positions = list(value_mapping.values())
     else:
@@ -242,6 +273,8 @@ def ridge_plot(
                 mean_pos = (value_min + value_max) / 2
         else:
             mean_pos = data[data[category_col] == category][value_col].mean()
+        if pd.isna(mean_pos):
+            mean_pos = (value_min + value_max) / 2
 
         ax.text(mean_pos, y_base + group_offset + 0.5, str(category),
                ha='center', va='center', fontsize=8, fontweight='bold',
@@ -267,34 +300,44 @@ def ridge_plot(
 
 
 def _sort_rating_strings(values: list[str]) -> list[str]:
-    """Sort rating-like strings intelligently."""
+    """Sort rating-like strings from worst/lowest to best/highest.
 
-    # Common rating patterns
+    Matching is case- and whitespace-insensitive. Every input string is kept
+    (spellings that differ only in case, e.g. ``'AA'`` and ``'aa'``, are both
+    returned, adjacent). Falls back to alphabetical order if no known scale
+    covers all values.
+    """
+
+    # Common rating patterns, worst -> best
     rating_orders = {
-        # Credit ratings
-        'credit': ['c-', 'c', 'c+', 'b-', 'b', 'b+', 'bb-', 'bb', 'bb+',
+        # S&P / Fitch long-term scale (incl. default and the CCC/CC buckets).
+        # The historical 'c-'/'c+'/'aaa-'/'aaa+' entries are kept so existing
+        # inputs keep sorting the same way.
+        'credit': ['d', 'sd', 'rd', 'c-', 'c', 'c+', 'cc', 'ccc-', 'ccc',
+                  'ccc+', 'b-', 'b', 'b+', 'bb-', 'bb', 'bb+',
                   'bbb-', 'bbb', 'bbb+', 'a-', 'a', 'a+', 'aa-', 'aa', 'aa+',
                   'aaa-', 'aaa', 'aaa+'],
-        'credit_simple': ['c', 'b', 'bb', 'bbb', 'a', 'aa', 'aaa'],
+        # Moody's long-term scale
+        'moodys': ['c', 'ca', 'caa3', 'caa2', 'caa1', 'caa', 'b3', 'b2', 'b1',
+                   'ba3', 'ba2', 'ba1', 'ba', 'baa3', 'baa2', 'baa1', 'baa',
+                   'a3', 'a2', 'a1', 'aa3', 'aa2', 'aa1', 'aaa'],
         # Letter grades
         'grades': ['f', 'd-', 'd', 'd+', 'c-', 'c', 'c+', 'b-', 'b', 'b+',
                   'a-', 'a', 'a+'],
         # Risk levels
-        'risk': ['low', 'medium', 'high', 'very high', 'extreme'],
+        'risk': ['very low', 'low', 'medium', 'high', 'very high', 'extreme'],
         'risk_short': ['low', 'med', 'high']
     }
 
-    # Normalize values for comparison
-    normalized = [v.lower().strip() for v in values]
+    values = list(values)
+    normalized = [" ".join(str(v).lower().split()) for v in values]
 
-    # Try each pattern
-    for pattern_name, pattern in rating_orders.items():
-        if all(v in pattern for v in normalized):
-            # Sort according to this pattern
-            norm_to_orig = {norm: orig for orig, norm in zip(values, normalized)}
-
-            sorted_normalized = [v for v in pattern if v in normalized]
-            return [norm_to_orig[v] for v in sorted_normalized]
+    for pattern in rating_orders.values():
+        rank = {level: i for i, level in enumerate(pattern)}
+        if all(v in rank for v in normalized):
+            order = sorted(range(len(values)),
+                           key=lambda i: (rank[normalized[i]], str(values[i])))
+            return [values[i] for i in order]
 
     # Fallback: alphabetical sort
     return sorted(values)
