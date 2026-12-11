@@ -59,7 +59,7 @@ class TestNetworkRiskPlot:
 
     def test_init_no_networkx(self):
         """Test initialization fails without NetworkX."""
-        with patch('riskplot.network.HAS_NETWORKX', False):
+        with patch('riskplot.charts.network.HAS_NETWORKX', False):
             with pytest.raises(ImportError, match="NetworkX required"):
                 NetworkRiskPlot()
 
