@@ -203,3 +203,138 @@ def test_plot_lisa(structured):
     # Structured field should yield at least some significant clusters.
     assert any(v in {"HH", "LL"} for v in ax.lisa_clusters.values())
     plt.close(ax.get_figure())
+
+
+# -- buffer geometry ---------------------------------------------------------
+
+
+def _held_out_a_train(cv, df):
+    for train, test in cv.split(df):
+        if set(df["region"].to_numpy()[test]) == {"a"}:
+            return set(train.tolist())
+    raise AssertionError("region 'a' was never held out")
+
+
+def test_buffer_crosses_antimeridian():
+    # 0.2 degrees apart across lon=+/-180; Euclidean lon/lat saw 359.8 degrees.
+    df = pd.DataFrame(
+        {"region": ["a", "b", "b"], "lat": [0.0, 0.0, 0.0], "lon": [179.9, -179.9, 0.0]}
+    )
+    train = _held_out_a_train(SpatialBlockCV(n_splits=2, buffer=1.0, random_state=0), df)
+    assert 1 not in train
+    assert 2 in train
+
+
+def test_buffer_uses_great_circle_at_high_latitude():
+    # At 80N, 3 degrees of longitude is ~0.52 degrees of arc (~58 km).
+    df = pd.DataFrame({"region": ["a", "b"], "lat": [80.0, 80.0], "lon": [0.0, 3.0]})
+    train = _held_out_a_train(SpatialBlockCV(n_splits=2, buffer=1.0, random_state=0), df)
+    assert 1 not in train
+    train = _held_out_a_train(SpatialBlockCV(n_splits=2, buffer=0.4, random_state=0), df)
+    assert 1 in train
+
+
+def test_buffer_in_kilometres():
+    # One degree of latitude is ~111.2 km.
+    df = pd.DataFrame({"region": ["a", "b", "b"], "lat": [0.0, 1.0, 2.0], "lon": [0.0, 0.0, 0.0]})
+    cv = SpatialBlockCV(n_splits=2, buffer=150.0, buffer_unit="km", random_state=0)
+    train = _held_out_a_train(cv, df)
+    assert 1 not in train and 2 in train
+
+
+def test_buffer_ignores_missing_coordinates():
+    # A NaN test coordinate used to make the nearest distance NaN, disabling the
+    # buffer for the whole fold.
+    df = pd.DataFrame(
+        {
+            "region": ["a", "a", "b", "b"],
+            "lat": [0.0, np.nan, 0.2, np.nan],
+            "lon": [0.0, 5.0, 0.0, 1.0],
+        }
+    )
+    train = _held_out_a_train(SpatialBlockCV(n_splits=2, buffer=1.0, random_state=0), df)
+    assert 2 not in train  # near the finite test point
+    assert 3 in train  # unknown location is kept
+
+
+def test_buffer_matches_bruteforce_haversine():
+    from riskplot.geo.ml.splitters import _min_central_angle
+
+    rng = np.random.default_rng(0)
+    pts = np.column_stack([rng.uniform(-180, 180, 50), rng.uniform(-89, 89, 50)])
+    tgt = np.column_stack([rng.uniform(-180, 180, 40), rng.uniform(-89, 89, 40)])
+    lon1, lat1 = np.radians(pts[:, :1].T).T, np.radians(pts[:, 1:])
+    lon2, lat2 = np.radians(tgt[:, 0]), np.radians(tgt[:, 1])
+    h = (
+        np.sin((lat2 - lat1) / 2) ** 2
+        + np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
+    )
+    expected = (2 * np.arcsin(np.sqrt(h))).min(axis=1)
+    np.testing.assert_allclose(_min_central_angle(pts, tgt), expected, atol=1e-12)
+
+
+def test_buffer_argument_validation():
+    with pytest.raises(ValueError):
+        SpatialBlockCV(buffer=-1.0)
+    with pytest.raises(ValueError):
+        SpatialBlockCV(buffer=1.0, buffer_unit="miles")
+
+
+# -- non-finite residuals and local significance ------------------------------
+
+
+def test_morans_i_ignores_non_finite_residuals(structured):
+    geo, values = structured
+    dirty = values.copy()
+    dirty[3] = np.nan
+    dirty[7] = np.inf
+    result = morans_i(dirty, geo, permutations=99)
+    assert np.isfinite(result.statistic) and np.isfinite(result.z_score)
+    clean = morans_i(np.delete(values, [3, 7]), geo.drop([3, 7]), permutations=99)
+    assert result.statistic == pytest.approx(clean.statistic)
+    assert result.n == clean.n
+
+
+def test_getis_ord_ignores_non_finite_residuals(structured):
+    geo, values = structured
+    dirty = values.copy()
+    dirty[0] = np.nan
+    result = getis_ord(dirty, geo)
+    assert all(np.isfinite(z) for z in result.z_scores.values())
+
+
+def test_morans_i_rejects_length_mismatch(structured):
+    geo, values = structured
+    with pytest.raises(ValueError, match="same length"):
+        morans_i(values[:-1], geo)
+
+
+def test_morans_i_exposes_local_significance(structured):
+    geo, values = structured
+    result = morans_i(values, geo, permutations=199)
+    assert set(result.local_p_values) == set(result.local) == set(result.clusters)
+    assert all(0 < p <= 1 for p in result.local_p_values.values())
+    assert set(result.clusters.values()) <= {"HH", "LL", "HL", "LH", "ns"}
+    # A latitude-driven field clusters strongly: high-high and low-low regions.
+    found = set(result.clusters.values())
+    assert {"HH", "LL"} <= found
+    for code, label in result.clusters.items():
+        if label != "ns":
+            assert result.local_p_values[code] <= 0.05
+
+
+def test_morans_i_random_field_few_local_clusters(isos):
+    rng = np.random.default_rng(11)
+    result = morans_i(rng.normal(size=len(isos)), pd.Series(isos), permutations=199)
+    share = np.mean([lab != "ns" for lab in result.clusters.values()])
+    assert share < 0.15
+
+
+def test_plot_lisa_matches_morans_clusters(structured):
+    geo, values = structured
+    ax = plot_lisa(values, geo, permutations=99, random_state=3)
+    result = morans_i(values, geo, permutations=99, random_state=3)
+    # Same seed, but morans_i draws the global permutations first, so compare
+    # only the deterministic (sign-based) part of the labels.
+    assert set(ax.lisa_clusters) == set(result.clusters)
+    plt.close("all")

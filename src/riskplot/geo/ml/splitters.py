@@ -36,8 +36,45 @@ def _resolve_groups(X: Any, groups: Any, column: str | None) -> np.ndarray:
 def _coords(X: Any) -> np.ndarray | None:
     """Return an ``(n, 2)`` lon/lat array if ``X`` carries coordinate columns."""
     if isinstance(X, pd.DataFrame) and {"lat", "lon"}.issubset(X.columns):
-        return np.column_stack([X["lon"].to_numpy(), X["lat"].to_numpy()])
+        return np.column_stack(
+            [X["lon"].to_numpy(dtype=float), X["lat"].to_numpy(dtype=float)]
+        )
     return None
+
+
+#: Mean Earth radius in kilometres (IUGG), used for ``buffer_unit="km"``.
+EARTH_RADIUS_KM = 6371.0088
+
+_BUFFER_UNITS = ("deg", "km")
+
+
+def _min_central_angle(points: np.ndarray, targets: np.ndarray) -> np.ndarray:
+    """Great-circle distance (radians) from each of ``points`` to its nearest
+    target.
+
+    Both arrays are ``(n, 2)`` lon/lat in degrees.  Uses unit vectors and
+    ``atan2(|a x b|, a . b)``, which is accurate at all separations, handles the
+    antimeridian, and is processed in chunks to bound memory.
+    """
+
+    def unit(lonlat: np.ndarray) -> np.ndarray:
+        lon = np.radians(lonlat[:, 0])
+        lat = np.radians(lonlat[:, 1])
+        cos_lat = np.cos(lat)
+        return np.column_stack(
+            [cos_lat * np.cos(lon), cos_lat * np.sin(lon), np.sin(lat)]
+        )
+
+    a = unit(points)
+    b = unit(targets)
+    out = np.empty(len(a))
+    chunk = max(1, 2_000_000 // max(len(b), 1))
+    for start in range(0, len(a), chunk):
+        block = a[start : start + chunk]
+        dot = block @ b.T
+        cross = np.linalg.norm(np.cross(block[:, None, :], b[None, :, :]), axis=-1)
+        out[start : start + chunk] = np.arctan2(cross, dot).min(axis=1)
+    return out
 
 
 class SpatialBlockCV:
@@ -56,16 +93,23 @@ class SpatialBlockCV:
         Column of a DataFrame ``X`` that defines the blocks, used when
         ``groups`` is not passed to :meth:`split`.
     buffer : float, default 0.0
-        Exclusion radius applied around test samples, in the same units as the
-        coordinates (degrees). Only applied when ``X`` carries ``lat``/``lon``
-        columns.
+        Exclusion radius applied around test samples, measured as great-circle
+        distance in ``buffer_unit``. Only applied when ``X`` carries
+        ``lat``/``lon`` columns (decimal degrees).
+    buffer_unit : {"deg", "km"}, default "deg"
+        Unit of ``buffer``: degrees of arc along the sphere (one degree is
+        about 111.2 km anywhere on Earth), or kilometres.
     random_state : int, optional
         Seed for shuffling blocks across folds.
 
     Notes
     -----
     This behaves like ``GroupKFold`` over spatial blocks, with an optional
-    coordinate buffer.
+    coordinate buffer.  Buffer distances are great-circle distances, so points
+    on either side of the antimeridian (longitude +/-180) are recognised as
+    neighbours and a degree of longitude near the poles is not mistaken for a
+    degree at the equator.  Training samples with missing coordinates are
+    kept.
     """
 
     def __init__(
@@ -73,13 +117,21 @@ class SpatialBlockCV:
         n_splits: int = 5,
         block: str = "region",
         buffer: float = 0.0,
+        buffer_unit: str = "deg",
         random_state: int | None = None,
     ) -> None:
         if n_splits < 2:
             raise ValueError("n_splits must be at least 2")
+        if buffer < 0:
+            raise ValueError("buffer must be non-negative")
+        if buffer_unit not in _BUFFER_UNITS:
+            raise ValueError(
+                f"buffer_unit must be one of {_BUFFER_UNITS}, got {buffer_unit!r}"
+            )
         self.n_splits = n_splits
         self.block = block
         self.buffer = buffer
+        self.buffer_unit = buffer_unit
         self.random_state = random_state
 
     def split(
@@ -120,17 +172,23 @@ class SpatialBlockCV:
                 train_mask = self._apply_buffer(coords, test_mask, train_mask)
             yield indices[train_mask], indices[test_mask]
 
+    def _buffer_radians(self) -> float:
+        if self.buffer_unit == "km":
+            return self.buffer / EARTH_RADIUS_KM
+        return float(np.radians(self.buffer))
+
     def _apply_buffer(
         self, coords: np.ndarray, test_mask: np.ndarray, train_mask: np.ndarray
     ) -> np.ndarray:
-        """Drop training points within ``buffer`` of any test point."""
-        test_pts = coords[test_mask]
-        train_idx = np.where(train_mask)[0]
+        """Drop training points within ``buffer`` (great-circle) of any test point."""
+        finite = np.isfinite(coords).all(axis=1)
+        test_pts = coords[test_mask & finite]
+        candidates = np.where(train_mask & finite)[0]
         keep = train_mask.copy()
-        for idx in train_idx:
-            deltas = test_pts - coords[idx]
-            if np.min(np.hypot(deltas[:, 0], deltas[:, 1])) < self.buffer:
-                keep[idx] = False
+        if test_pts.size == 0 or candidates.size == 0:
+            return keep
+        nearest = _min_central_angle(coords[candidates], test_pts)
+        keep[candidates[nearest < self._buffer_radians()]] = False
         return keep
 
     def get_n_splits(self, X: Any = None, y: Any = None, groups: Any = None) -> int:
