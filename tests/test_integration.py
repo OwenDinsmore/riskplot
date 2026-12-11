@@ -263,12 +263,14 @@ class TestErrorHandling:
 
     def test_missing_dependencies_error_messages(self):
         """Test that missing dependencies give helpful errors."""
-        with patch('riskplot.network.HAS_NETWORKX', False):
+        # Patch the implementation modules: the riskplot.network / riskplot.globe
+        # shims re-export the classes, so patching the shim has no effect.
+        with patch('riskplot.charts.network.HAS_NETWORKX', False):
             with pytest.raises(ImportError, match="NetworkX required"):
                 from riskplot.network import NetworkRiskPlot
                 NetworkRiskPlot()
 
-        with patch('riskplot.globe.HAS_PLOTLY', False):
+        with patch('riskplot.geo.globe.HAS_PLOTLY', False):
             with pytest.raises(ImportError, match="Plotly required"):
                 from riskplot.globe import GlobeRiskPlot
                 GlobeRiskPlot()
@@ -376,7 +378,9 @@ class TestDocumentationExamples:
             'weight': [0.8, 1.2, 0.5]
         })
 
-        fig, ax = riskplot.country_network(network_data)
+        fig, ax = riskplot.country_network(
+            network_data, country='source', partner='target', strength='weight'
+        )
         assert isinstance(fig, plt.Figure)
         plt.close(fig)
 
