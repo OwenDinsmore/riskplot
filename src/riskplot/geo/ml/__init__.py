@@ -19,7 +19,12 @@ from .autocorr import (
     plot_lisa,
 )
 from .cv_plot import plot_spatial_folds
-from .residuals import pred_vs_actual_maps, residual_choropleth
+from .residuals import (
+    centered_breaks,
+    pred_vs_actual_maps,
+    residual_choropleth,
+    residual_summary,
+)
 from .splitters import LeaveRegionOut, SpatialBlockCV
 
 __all__ = [
@@ -28,6 +33,8 @@ __all__ = [
     "plot_spatial_folds",
     "residual_choropleth",
     "pred_vs_actual_maps",
+    "residual_summary",
+    "centered_breaks",
     "morans_i",
     "plot_lisa",
     "getis_ord",
