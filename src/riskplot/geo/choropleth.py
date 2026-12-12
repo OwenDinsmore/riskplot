@@ -9,6 +9,7 @@ backend is available for interactive output via the ``[plotly]`` extra.
 
 from __future__ import annotations
 
+import warnings
 from typing import Any
 
 import numpy as np
@@ -36,8 +37,14 @@ def compute_breaks(values: np.ndarray, scheme: str, k: int) -> np.ndarray:
     Returns
     -------
     numpy.ndarray
-        Sorted array of ``k + 1`` break edges spanning the data range.
+        Non-decreasing array of at most ``k + 1`` break edges spanning the
+        data range. Classes are lower-inclusive -- class ``i`` holds values
+        in ``[edges[i], edges[i + 1])`` -- and the last class is closed, so
+        it also holds ``edges[-1]``. Interior duplicate edges (empty classes
+        from tied data) are dropped; the last two edges may be equal, in
+        which case the top class holds exactly the maximum value.
     """
+    k = _check_k(k)
     values = np.asarray(values, dtype=float)
     values = values[np.isfinite(values)]
     if values.size == 0:
@@ -71,6 +78,8 @@ def choropleth(
     ax: Any = None,
     title: str | None = None,
     legend: bool = True,
+    legend_title: str | None = None,
+    legend_fmt: str | None = None,
     edgecolor: str = "#666666",
     linewidth: float = 0.3,
     breaks: np.ndarray | None = None,
@@ -108,13 +117,28 @@ def choropleth(
         Figure title.
     legend : bool, default True
         Whether to draw a class legend / colourbar.
+    legend_title : str, optional
+        Legend title. Defaults to the ``value`` column (or Series) name, else
+        ``"Value"``.
+    legend_fmt : str, optional
+        Format string for legend break labels, e.g. ``"{:,.0f}"`` or
+        ``"{:.1%}"``. By default the fewest decimals that keep adjacent
+        breaks distinguishable are used.
     edgecolor : str, default "#666666"
         Country border colour (matplotlib backend).
     linewidth : float, default 0.3
         Country border width (matplotlib backend).
     breaks : numpy.ndarray, optional
-        Explicit class break edges. When given, ``scheme`` and ``k`` are
-        ignored. Useful for rendering several maps on a shared colour scale.
+        Explicit class break edges (non-decreasing, finite, at least two).
+        When given, ``scheme`` and ``k`` are ignored. Useful for rendering
+        several maps on a shared colour scale. Values outside the edges are
+        drawn in the nearest end class.
+
+    Notes
+    -----
+    Classes are lower-inclusive (``[edges[i], edges[i + 1])``) with the last
+    class closed; see :func:`compute_breaks`. Locations that cannot be
+    resolved to an ISO alpha-3 code are dropped with a ``UserWarning``.
 
     Returns
     -------
@@ -123,7 +147,10 @@ def choropleth(
     """
     frame = _to_frame(data, location, value)
     frame = _resolve_locations(frame, resolve)
+    _warn_unresolved(frame)
     series = frame.dropna(subset=["_iso"]).groupby("_iso")["_value"].mean()
+    if legend_title is None:
+        legend_title = _default_legend_title(data, value)
 
     if backend == "plotly":
         return _choropleth_plotly(series, cmap, missing_color, title)
@@ -140,6 +167,8 @@ def choropleth(
             edgecolor,
             linewidth,
             breaks,
+            legend_title,
+            legend_fmt,
         )
     raise ValueError(f"Unknown backend {backend!r}; expected 'matplotlib' or 'plotly'")
 
@@ -151,7 +180,10 @@ def _to_frame(
     data: pd.DataFrame | pd.Series, location: str, value: str | None
 ) -> pd.DataFrame:
     if isinstance(data, pd.Series):
-        return pd.DataFrame({"_loc": data.index.astype(str), "_value": data.to_numpy()})
+        locs = pd.Series(data.index, dtype=object)
+        return pd.DataFrame(
+            {"_loc": locs, "_value": _numeric_values(data, data.name or "Series")}
+        )
     if location not in data.columns:
         raise KeyError(f"Location column {location!r} not found")
     if value is None:
@@ -159,12 +191,60 @@ def _to_frame(
     if value not in data.columns:
         raise KeyError(f"Value column {value!r} not found")
     return pd.DataFrame(
-        {"_loc": data[location].astype(str), "_value": data[value].to_numpy()}
+        {
+            "_loc": pd.Series(data[location].to_numpy(dtype=object), dtype=object),
+            "_value": _numeric_values(data[value], value),
+        }
+    )
+
+
+def _numeric_values(values: pd.Series, name: Any) -> np.ndarray:
+    """Coerce values to float, raising a clear error for non-numeric data.
+
+    Missing values (``None``/``NaN``) are kept as ``NaN`` and drawn as no-data.
+    """
+    try:
+        return pd.to_numeric(values, errors="raise").to_numpy(dtype=float)
+    except (TypeError, ValueError) as exc:
+        coerced = pd.to_numeric(values, errors="coerce")
+        bad = values[coerced.isna() & values.notna()]
+        examples = ", ".join(repr(v) for v in bad.unique()[:3])
+        raise TypeError(
+            f"Value column {name!r} must be numeric; non-numeric entries "
+            f"include {examples}"
+        ) from exc
+
+
+def _default_legend_title(data: pd.DataFrame | pd.Series, value: str | None) -> str:
+    if isinstance(data, pd.Series):
+        name = data.name
+    else:
+        name = value
+    return str(name) if name is not None else "Value"
+
+
+def _warn_unresolved(frame: pd.DataFrame) -> None:
+    present = frame["_loc"].notna() & (frame["_loc"].astype(str).str.strip() != "")
+    unresolved = frame.loc[present & frame["_iso"].isna(), "_loc"]
+    if unresolved.empty:
+        return
+    names = list(dict.fromkeys(str(v) for v in unresolved))
+    shown = ", ".join(repr(n) for n in names[:5])
+    more = f" and {len(names) - 5} more" if len(names) > 5 else ""
+    warnings.warn(
+        f"{len(unresolved)} row(s) with unrecognised locations were not drawn: "
+        f"{shown}{more}",
+        UserWarning,
+        stacklevel=3,
     )
 
 
 def _resolve_locations(frame: pd.DataFrame, resolve: bool) -> pd.DataFrame:
-    codes = frame["_loc"].str.strip().str.upper()
+    # Missing locations (None/NaN) must stay missing: ``astype(str)`` would
+    # turn them into the literal string "nan"/"None" and send it to the
+    # resolver.
+    missing = frame["_loc"].isna()
+    codes = frame["_loc"].astype(str).str.strip().str.upper().where(~missing, "")
     valid = _valid_iso3()
     is_code = codes.isin(valid)
     if bool(is_code.all()):
@@ -175,16 +255,22 @@ def _resolve_locations(frame: pd.DataFrame, resolve: bool) -> pd.DataFrame:
         return frame
     resolver = CountryResolver()
     frame["_iso"] = [
-        code if in_set else resolver.resolve(raw).iso_a3
-        for raw, code, in_set in zip(frame["_loc"], codes, is_code)
+        (code if in_set else None if is_missing else resolver.resolve(str(raw)).iso_a3)
+        for raw, code, in_set, is_missing in zip(frame["_loc"], codes, is_code, missing)
     ]
     return frame
 
 
 def _valid_iso3() -> set[str]:
+    """ISO alpha-3 codes plus any code the bundled geometry draws.
+
+    The bundled map includes user-assigned codes such as ``XKX`` (Kosovo)
+    that are absent from ISO 3166 / pycountry; without them those countries
+    could never be coloured, even when passed as codes with ``resolve=False``.
+    """
     from .countries import _iso_index
 
-    return _iso_index()["a3"]
+    return set(_iso_index()["a3"]) | set(load_world("bundled").iso_codes())
 
 
 # -- matplotlib backend -----------------------------------------------------
@@ -202,6 +288,8 @@ def _choropleth_matplotlib(
     edgecolor: str,
     linewidth: float,
     breaks: np.ndarray | None = None,
+    legend_title: str = "Value",
+    legend_fmt: str | None = None,
 ):
     import matplotlib.pyplot as plt
     from matplotlib.collections import PatchCollection
@@ -212,7 +300,7 @@ def _choropleth_matplotlib(
     if breaks is None:
         breaks = compute_breaks(values, scheme, k)
     else:
-        breaks = np.asarray(breaks, dtype=float)
+        breaks = _check_breaks(breaks)
     colormap = plt.get_cmap(cmap, max(len(breaks) - 1, 1))
 
     if ax is None:
@@ -244,24 +332,62 @@ def _choropleth_matplotlib(
     if title:
         ax.set_title(title)
     if legend:
-        _add_legend(ax, breaks, colormap)
+        _add_legend(ax, breaks, colormap, legend_title, legend_fmt)
     return ax
 
 
-def _add_legend(ax, breaks: np.ndarray, colormap) -> None:
+def _add_legend(
+    ax, breaks: np.ndarray, colormap, title: str = "Value", fmt: str | None = None
+) -> None:
     from matplotlib.patches import Patch
 
-    handles = []
-    for i in range(len(breaks) - 1):
-        label = f"{breaks[i]:.2f} - {breaks[i + 1]:.2f}"
-        handles.append(Patch(facecolor=colormap(i), edgecolor="none", label=label))
+    handles = [
+        Patch(facecolor=colormap(i), edgecolor="none", label=label)
+        for i, label in enumerate(_legend_labels(breaks, fmt))
+    ]
     ax.legend(
         handles=handles,
         loc="lower left",
         fontsize="small",
         frameon=False,
-        title="Value",
+        title=title,
     )
+
+
+def _legend_labels(breaks: np.ndarray, fmt: str | None = None) -> list[str]:
+    """Human-readable labels for each class defined by ``breaks``.
+
+    A class whose two edges are equal (the top class holding exactly the
+    maximum value, or constant data) is labelled with that single value.
+    """
+    breaks = np.asarray(breaks, dtype=float)
+    if fmt is None:
+        fmt = _auto_fmt(breaks)
+    text = [fmt.format(b) for b in breaks]
+    return [
+        text[i] if text[i] == text[i + 1] else f"{text[i]} - {text[i + 1]}"
+        for i in range(len(breaks) - 1)
+    ]
+
+
+def _auto_fmt(breaks: np.ndarray) -> str:
+    """Fewest decimals (0-6) that show every edge to within 1% of a class width.
+
+    Large values get no decimals (``1,000,000``) and small ones as many as they
+    need (``0.0025``) instead of a fixed ``.2f`` that prints both
+    ``1000000.00`` and ``0.00 - 0.00``.
+    """
+    distinct = np.unique(breaks[np.isfinite(breaks)])
+    if distinct.size == 0:
+        return "{:,.2f}"
+    if distinct.size > 1:
+        tol = 0.01 * float(np.min(np.diff(distinct)))
+    else:
+        tol = 0.01 * max(abs(float(distinct[0])), 1.0)
+    for decimals in range(7):
+        if np.all(np.abs(np.round(distinct, decimals) - distinct) <= tol):
+            return f"{{:,.{decimals}f}}"
+    return "{:,.6g}"
 
 
 def _polygons(geometry: dict[str, Any]) -> list[list[list[float]]]:
@@ -278,6 +404,7 @@ def _polygons(geometry: dict[str, Any]) -> list[list[list[float]]]:
 
 
 def _bin_index(value: float, breaks: np.ndarray) -> int:
+    """Class index of ``value``: lower-inclusive bins, last bin closed."""
     idx = int(np.searchsorted(breaks, value, side="right") - 1)
     return int(np.clip(idx, 0, len(breaks) - 2))
 
@@ -317,11 +444,36 @@ def _plotly_colorscale(cmap: str) -> str:
 # -- helpers ----------------------------------------------------------------
 
 
-def _dedupe_edges(edges: np.ndarray, lo: float, hi: float) -> np.ndarray:
-    edges = np.unique(edges)
+def _check_k(k: Any) -> int:
+    if isinstance(k, bool) or not isinstance(k, (int, np.integer)) or k < 1:
+        raise ValueError(f"k must be a positive integer, got {k!r}")
+    return int(k)
+
+
+def _check_breaks(breaks: Any) -> np.ndarray:
+    edges = np.asarray(breaks, dtype=float).ravel()
     if edges.size < 2:
-        edges = np.array([lo, hi])
+        raise ValueError("breaks must contain at least two edges")
+    if not np.all(np.isfinite(edges)):
+        raise ValueError("breaks must be finite")
+    if np.any(np.diff(edges) < 0):
+        raise ValueError("breaks must be sorted in non-decreasing order")
     return edges
+
+
+def _dedupe_edges(edges: np.ndarray, lo: float, hi: float) -> np.ndarray:
+    """Drop duplicate edges that would create empty classes.
+
+    Classes are lower-inclusive with the last one closed, so a repeated
+    *final* edge is meaningful: ``[..., hi, hi]`` gives a class holding
+    exactly the maximum (e.g. many countries tied at the top score, or a
+    natural-breaks singleton). Any other duplicate only yields an empty class.
+    """
+    edges = np.asarray(edges, dtype=float)
+    lower = np.unique(edges[:-1])
+    if lower.size == 0:
+        return np.array([lo, hi])
+    return np.append(lower, hi)
 
 
 def _jenks_breaks(values: np.ndarray, k: int) -> np.ndarray:
@@ -361,12 +513,15 @@ def _jenks_breaks(values: np.ndarray, k: int) -> np.ndarray:
         lower_class_limits[i, 1] = 1
         variance_combinations[i, 1] = variance
 
+    # Edges are class *lower* bounds (plus the overall maximum), matching the
+    # lower-inclusive binning in ``_bin_index``. Using each class's maximum
+    # here would push every class's top value into the next class up.
     breaks = np.zeros(k + 1)
     breaks[k] = data[-1]
     breaks[0] = data[0]
     kk = n
     for j in range(k, 1, -1):
-        idx = lower_class_limits[kk, j] - 2
-        breaks[j - 1] = data[idx]
-        kk = lower_class_limits[kk, j] - 1
+        lower = lower_class_limits[kk, j]
+        breaks[j - 1] = data[lower - 1]
+        kk = lower - 1
     return _dedupe_edges(breaks, float(data[0]), float(data[-1]))
