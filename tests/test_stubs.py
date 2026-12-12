@@ -33,15 +33,15 @@ def test_ml_module_exposes_expected_api():
         assert hasattr(ml, name)
 
 
-# -- riskplot.geo.cartogram (still scaffolded, Phase 3) ---------------------
+# -- riskplot.geo.cartogram (contiguous method still scaffolded) ------------
 
 
-def test_cartogram_is_scaffolded():
+def test_contiguous_cartogram_is_scaffolded():
     from riskplot.geo.cartogram import cartogram
 
     s = pd.Series({"USA": 1.0})
     with pytest.raises(NotImplementedError):
-        cartogram(s)
+        cartogram(s, method="contiguous")
 
 
 # -- riskplot.geo.ml (implemented; behavioural tests in test_geo_ml.py) -----

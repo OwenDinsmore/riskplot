@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.geo.cartogram` Dorling method:** `cartogram(..., method="dorling")`
+  is now implemented (it previously raised `NotImplementedError`). Each country
+  is drawn as a circle whose *area* is proportional to its value, anchored at
+  the centroid of the country's largest polygon and relaxed until circles no
+  longer overlap, over an optional faint basemap with ISO labels and a
+  colourbar. New helpers `dorling_layout()` (positions/radii as a DataFrame,
+  also attached to the axes as `ax.cartogram_layout`) and
+  `country_centroids()`. Negative values raise `ValueError`; unresolved
+  locations, non-finite values and codes without bundled geometry are dropped
+  with a warning; duplicate locations are summed. `method="contiguous"` is
+  still scaffolded.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
