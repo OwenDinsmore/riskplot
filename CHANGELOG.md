@@ -5,6 +5,29 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `risk_matrix` placed risks on a scale stretched to the plotted data: two
+  low-probability, low-impact risks landed in opposite corners (one in Very
+  High / Severe). Risks are now binned on a fixed scale -- `(0, 1)` for values
+  in the unit interval, `(0.5, n + 0.5)` for integer `1..n` ordinal scores --
+  with new `prob_range` / `impact_range` arguments for other scales (observed
+  range is used, with a warning, only as a last resort; out-of-range values
+  are clipped with a warning).
+- `risk_matrix` no longer crashes on DataFrames with a non-integer index, no
+  longer silently drops risks with missing values into the lowest cell (they
+  are skipped with a warning), and draws the most severe impact at the top.
+- `risk_matrix` honours `title` and accepts `x_col` / `y_col` as aliases, so
+  `examples/risk_matrix_example.py` runs again.
+
+### Added
+
+- `risk_matrix`: string levels matched to the bin labels (case-insensitive),
+  non-overlapping markers when several risks share a cell, cell scores in a
+  contrasting text colour, and `ax=` / `colorbar=` arguments.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML

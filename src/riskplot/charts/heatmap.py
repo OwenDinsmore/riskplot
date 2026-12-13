@@ -2,6 +2,7 @@
 Risk heatmap visualizations for correlation matrices and risk grids.
 """
 
+import warnings
 from typing import Dict, List, Optional, Tuple, Union
 
 import matplotlib.patches as patches
@@ -167,63 +168,190 @@ def correlation_heatmap(
     )
 
 
+def _risk_axis_levels(
+    values: pd.Series,
+    labels: list[str],
+    value_range: tuple[float, float] | None,
+    axis_name: str,
+) -> np.ndarray:
+    """Map one axis of risk data onto integer matrix levels ``0..len(labels)-1``.
+
+    ``values`` must already be free of missing values.  Strings (or
+    categoricals) are matched case-insensitively against ``labels``; numbers are
+    binned into ``len(labels)`` equal-width, right-closed bins over
+    ``value_range`` (inferred when ``None``: ``(0, 1)`` for values in the unit
+    interval, ``(0.5, n + 0.5)`` for an integer ``1..n`` ordinal scale,
+    otherwise the observed range with a warning).
+    """
+    n = len(labels)
+    if not pd.api.types.is_numeric_dtype(values) or pd.api.types.is_bool_dtype(
+        values
+    ):
+        lookup = {str(label).strip().lower(): k for k, label in enumerate(labels)}
+        keys = values.astype(str).str.strip().str.lower()
+        unknown = sorted(set(values[~keys.isin(lookup)].astype(str)))
+        if unknown:
+            raise ValueError(
+                f"{axis_name} values {unknown} do not match the {axis_name} "
+                f"bin labels {list(labels)}"
+            )
+        return keys.map(lookup).to_numpy(dtype=int)
+
+    x = values.to_numpy(dtype=float)
+    if not np.all(np.isfinite(x)):
+        raise ValueError(f"{axis_name} values must be finite")
+
+    if value_range is None:
+        lo_obs, hi_obs = float(x.min()), float(x.max())
+        is_int = bool(np.all(x == np.round(x)))
+        if is_int and lo_obs >= 1 and hi_obs <= n and hi_obs > 1:
+            value_range = (0.5, n + 0.5)
+        elif lo_obs >= 0 and hi_obs <= 1:
+            value_range = (0.0, 1.0)
+        else:
+            warnings.warn(
+                f"{axis_name} values span [{lo_obs:g}, {hi_obs:g}], which is "
+                f"neither the unit interval nor a 1..{n} ordinal scale; binning "
+                f"over the observed range. Pass {axis_name}_range=(low, high) "
+                "to fix the scale.",
+                UserWarning,
+                stacklevel=3,
+            )
+            if hi_obs > lo_obs:
+                value_range = (lo_obs, hi_obs)
+            else:
+                value_range = (lo_obs - 0.5, hi_obs + 0.5)
+
+    lo, hi = (float(v) for v in value_range)
+    if not (np.isfinite(lo) and np.isfinite(hi)) or hi <= lo:
+        raise ValueError(
+            f"{axis_name}_range must be (low, high) with low < high, "
+            f"got {value_range!r}"
+        )
+    outside = (x < lo) | (x > hi)
+    if outside.any():
+        warnings.warn(
+            f"{int(outside.sum())} {axis_name} value(s) fall outside "
+            f"[{lo:g}, {hi:g}] and were clipped to the edge bins.",
+            UserWarning,
+            stacklevel=3,
+        )
+    edges = np.linspace(lo, hi, n + 1)
+    # Right-closed bins, like pandas.cut: (e0, e1], (e1, e2], ...; the lowest
+    # edge itself belongs to the first bin.
+    return np.clip(np.searchsorted(edges[1:-1], x, side="left"), 0, n - 1)
+
+
+def _cell_offsets(count: int, radius: float = 0.28) -> list[tuple[float, float]]:
+    """Deterministic in-cell offsets so markers sharing a cell do not overlap."""
+    if count <= 1:
+        return [(0.0, 0.0)] * count
+    angles = np.pi / 2 - 2 * np.pi * np.arange(count) / count
+    return [(radius * np.cos(a), radius * np.sin(a)) for a in angles]
+
+
 def risk_matrix(
     data: pd.DataFrame,
-    probability_col: str,
-    impact_col: str,
+    probability_col: str | None = None,
+    impact_col: str | None = None,
     label_col: str | None = None,
     prob_bins: list[str] | None = None,
     impact_bins: list[str] | None = None,
+    *,
+    prob_range: tuple[float, float] | None = None,
+    impact_range: tuple[float, float] | None = None,
+    title: str = 'Risk Matrix',
+    ax: plt.Axes | None = None,
+    colorbar: bool = True,
     **kwargs
 ) -> tuple[plt.Figure, plt.Axes]:
     """
     Create a risk matrix (probability vs impact).
 
+    Each risk is placed in the cell for its probability and impact level.  The
+    scale is fixed, not stretched to the data, so a risk with probability 0.1
+    always lands in the lowest probability column however few risks are
+    plotted.  Higher impact is drawn towards the top.
+
     Parameters
     ----------
     data : pd.DataFrame
-        Risk data
+        Risk data, one row per risk.  Rows with a missing probability or
+        impact are skipped with a warning.
     probability_col : str
-        Column containing probability values
+        Column containing probability values.  ``x_col`` is accepted as an
+        alias.
     impact_col : str
-        Column containing impact values
+        Column containing impact values.  ``y_col`` is accepted as an alias.
     label_col : str, optional
         Column containing risk labels
     prob_bins : list, optional
-        Custom probability bin labels
+        Custom probability bin labels (default: five levels, Very Low..Very High)
     impact_bins : list, optional
-        Custom impact bin labels
+        Custom impact bin labels (default: five levels, Negligible..Severe)
+    prob_range, impact_range : (float, float), optional
+        Value range split into equal-width, right-closed bins (one per label).
+        Inferred when omitted: ``(0, 1)`` if all values lie in the unit
+        interval; ``(0.5, n + 0.5)`` if the values are integers ``1..n`` (a
+        1-to-n ordinal scale, ``n`` = number of bins); otherwise the observed
+        range, with a warning.  Values outside the range are clipped to the edge
+        bins with a warning.  Columns of strings are matched to the bin labels
+        (case-insensitive) instead.
+    title : str, default 'Risk Matrix'
+        Axes title.
+    ax : matplotlib.axes.Axes, optional
+        Existing axes to draw on.
+    colorbar : bool, default True
+        Whether to add a risk-level colorbar.
     **kwargs
-        Additional arguments
+        ``figsize`` (used when ``ax`` is not given).
 
     Returns
     -------
     fig, ax : matplotlib Figure and Axes
     """
-    fig, ax = plt.subplots(figsize=kwargs.get('figsize', (10, 8)))
+    if probability_col is None:
+        probability_col = kwargs.pop('x_col', None)
+    if impact_col is None:
+        impact_col = kwargs.pop('y_col', None)
+    if probability_col is None or impact_col is None:
+        raise TypeError(
+            "risk_matrix() requires probability_col and impact_col "
+            "(or x_col and y_col)"
+        )
+    missing = [
+        c for c in (probability_col, impact_col, label_col)
+        if c is not None and c not in data.columns
+    ]
+    if missing:
+        raise ValueError(f"Missing required columns: {missing}")
 
     # Define default bins if not provided
     if prob_bins is None:
         prob_bins = ['Very Low', 'Low', 'Medium', 'High', 'Very High']
     if impact_bins is None:
         impact_bins = ['Negligible', 'Minor', 'Moderate', 'Major', 'Severe']
+    prob_bins, impact_bins = list(prob_bins), list(impact_bins)
+    if not prob_bins or not impact_bins:
+        raise ValueError("prob_bins and impact_bins must be non-empty")
 
-    # Create risk level matrix
+    created_figure = ax is None
+    if created_figure:
+        fig, ax = plt.subplots(figsize=kwargs.get('figsize', (10, 8)))
+    else:
+        fig = ax.figure
+
+    # Create risk level matrix (simple multiplication of the 1-based levels)
     n_prob = len(prob_bins)
     n_impact = len(impact_bins)
-    risk_matrix_values = np.zeros((n_impact, n_prob))
-
-    # Calculate risk levels (simple multiplication)
-    for i in range(n_impact):
-        for j in range(n_prob):
-            risk_matrix_values[i, j] = (i + 1) * (j + 1)
+    risk_matrix_values = np.outer(np.arange(1, n_impact + 1), np.arange(1, n_prob + 1))
 
     # Create color map
     colors = ['#2E8B57', '#9ACD32', '#FFD700', '#FFA500', '#FF6347', '#DC143C']
     risk_cmap = LinearSegmentedColormap.from_list('risk', colors, N=n_prob * n_impact)
 
-    # Plot matrix
-    im = ax.imshow(risk_matrix_values, cmap=risk_cmap, aspect='equal')
+    # Plot matrix; origin='lower' puts the most severe impact at the top
+    im = ax.imshow(risk_matrix_values, cmap=risk_cmap, aspect='equal', origin='lower')
 
     # Add grid and labels
     ax.set_xticks(range(n_prob))
@@ -231,41 +359,65 @@ def risk_matrix(
     ax.set_xticklabels(prob_bins, rotation=45, ha='right')
     ax.set_yticklabels(impact_bins)
 
-    # Add risk level annotations
+    # Add risk level annotations, picking a text colour that reads on the cell
     for i in range(n_impact):
         for j in range(n_prob):
             risk_level = int(risk_matrix_values[i, j])
+            r, g, b, _ = im.cmap(im.norm(risk_level))
+            luminance = 0.299 * r + 0.587 * g + 0.114 * b
             ax.text(j, i, str(risk_level), ha='center', va='center',
-                   color='white', fontweight='bold')
+                    color='black' if luminance > 0.6 else 'white',
+                    fontweight='bold', alpha=0.6)
 
     # Plot actual data points
-    if not data.empty:
-        # Bin the actual data
-        prob_values = pd.cut(data[probability_col], bins=n_prob, labels=range(n_prob))
-        impact_values = pd.cut(data[impact_col], bins=n_impact, labels=range(n_impact))
+    valid = data[probability_col].notna() & data[impact_col].notna()
+    n_dropped = int((~valid).sum())
+    if n_dropped:
+        warnings.warn(
+            f"Skipped {n_dropped} risk(s) with a missing {probability_col!r} or "
+            f"{impact_col!r} value.",
+            UserWarning,
+            stacklevel=2,
+        )
+    plotted = data.loc[valid]
+    if not plotted.empty:
+        cols = _risk_axis_levels(plotted[probability_col], prob_bins, prob_range, 'prob')
+        rows = _risk_axis_levels(plotted[impact_col], impact_bins, impact_range, 'impact')
+        labels = (
+            plotted[label_col].tolist() if label_col else [None] * len(plotted)
+        )
 
-        for idx, row in data.iterrows():
-            x = prob_values.iloc[idx] if not pd.isna(prob_values.iloc[idx]) else 0
-            y = impact_values.iloc[idx] if not pd.isna(impact_values.iloc[idx]) else 0
+        cells: dict[tuple[int, int], list[int]] = {}
+        for k, cell in enumerate(zip(rows.tolist(), cols.tolist())):
+            cells.setdefault(cell, []).append(k)
 
-            # Add scatter point
-            ax.scatter(x, y, s=100, c='black', marker='o', alpha=0.7, edgecolors='white')
+        xs = np.empty(len(plotted))
+        ys = np.empty(len(plotted))
+        for (row, col), members in cells.items():
+            for k, (dx, dy) in zip(members, _cell_offsets(len(members))):
+                xs[k] = col + dx
+                ys[k] = row + dy
 
-            # Add label if provided
-            if label_col and not pd.isna(row[label_col]):
-                ax.annotate(str(row[label_col]), (x, y),
-                           xytext=(5, 5), textcoords='offset points',
-                           fontsize=8, ha='left')
+        ax.scatter(xs, ys, s=100, c='black', marker='o', alpha=0.7,
+                   edgecolors='white', zorder=3)
+
+        for x, y, label in zip(xs, ys, labels):
+            if label is not None and not pd.isna(label):
+                ax.annotate(str(label), (x, y),
+                            xytext=(5, 5), textcoords='offset points',
+                            fontsize=8, ha='left', zorder=4)
 
     ax.set_xlabel('Probability')
     ax.set_ylabel('Impact')
-    ax.set_title('Risk Matrix')
+    ax.set_title(title)
 
     # Add colorbar
-    cbar = fig.colorbar(im, ax=ax)
-    cbar.set_label('Risk Level', rotation=270, labelpad=15)
+    if colorbar:
+        cbar = fig.colorbar(im, ax=ax)
+        cbar.set_label('Risk Level', rotation=270, labelpad=15)
 
-    plt.tight_layout()
+    if created_figure:
+        fig.tight_layout()
     return fig, ax
 
 
