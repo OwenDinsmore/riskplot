@@ -143,7 +143,7 @@ class TestSurfaceRiskPlot:
 
     def test_interactive_plot_no_plotly(self, surface_data):
         """Test interactive plot without plotly."""
-        with patch('riskplot.surface.HAS_PLOTLY', False):
+        with patch('riskplot.charts.surface.HAS_PLOTLY', False):
             plot = SurfaceRiskPlot()
             with pytest.raises(ImportError, match="Plotly required"):
                 plot.plot_interactive(surface_data, 'x', 'y', 'z')
