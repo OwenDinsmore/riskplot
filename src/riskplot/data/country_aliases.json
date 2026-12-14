@@ -121,7 +121,17 @@
     "Holland": "NLD",
     "The Netherlands": "NLD",
     "Cape Verde Islands": "CPV",
-    "Ivorycoast": "CIV"
+    "Ivorycoast": "CIV",
+    "England": "GBR",
+    "Scotland": "GBR",
+    "Wales": "GBR",
+    "Northern Ireland": "GBR",
+    "Hong Kong SAR": "HKG",
+    "Hong Kong SAR China": "HKG",
+    "Macao SAR": "MAC",
+    "Macau SAR": "MAC",
+    "Bosnia": "BIH",
+    "Trinidad": "TTO"
   },
   "historical": {
     "Swaziland": {

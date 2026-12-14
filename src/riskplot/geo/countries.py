@@ -14,6 +14,9 @@ the ISO 3166 reference data provided by :mod:`pycountry`.
 from __future__ import annotations
 
 import datetime as _dt
+import math
+import numbers
+import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Union
@@ -28,7 +31,47 @@ from ._aliases import alias_lookup, historical_lookup, normalize_key
 _AMBIGUOUS_TERMS: dict[str, list[str]] = {
     "congo": ["COD", "COG"],
     "korea": ["KOR", "PRK"],
+    "virgin islands": ["VIR", "VGB"],
 }
+
+# Placeholder / missing-value tokens common in exported spreadsheets.  These
+# are compared against the raw text (casefolded, whitespace-stripped) *before*
+# normalization, because normalization would turn e.g. ``"N/A"`` into
+# ``"na"`` -- Namibia's alpha-2 code.  A bare ``"NA"`` is left alone: it is a
+# legitimate ISO code (pandas already parses it as missing by default).
+_MISSING_TOKENS: frozenset[str] = frozenset(
+    {
+        "",
+        "-",
+        "--",
+        "?",
+        "#n/a",
+        "n/a",
+        "n.a.",
+        "n.a",
+        "nan",
+        "none",
+        "null",
+        "nil",
+        "nat",
+        "<na>",
+        "unknown",
+        "not available",
+        "not applicable",
+        "tbd",
+        "tba",
+        "missing",
+    }
+)
+
+# A numeric code that went through a float column, e.g. ``"840.0"``.  Without
+# this the dot is stripped by normalization and ``"36.0"`` (Australia, 036)
+# becomes ``"360"`` -- Indonesia.
+_FLOAT_CODE_RE = re.compile(r"^\s*(\d{1,3})\.0*\s*$")
+
+# Fuzzy matching is restricted to inputs with at least this many letters:
+# very short strings ("EU", "NAT") match anything with a shared substring.
+_MIN_FUZZY_LEN = 4
 
 
 @dataclass(frozen=True)
@@ -150,8 +193,16 @@ class CountryResolver:
 
     Notes
     -----
-    Resolution order per value: normalize, exact code, alias table, pycountry
-    official/common name, fuzzy, otherwise unmatched.
+    Resolution order per value: missing/placeholder check, normalize, exact
+    code, alias table, pycountry official/common name, fuzzy, otherwise
+    unmatched.
+
+    Missing values (``None``, ``NaN``, ``pd.NA``, ``NaT``) and placeholder
+    strings such as ``"N/A"``, ``"#N/A"``, ``"null"`` or ``"unknown"`` are
+    always unmatched.  Integral floats (``840.0``, ``"036.0"``) are treated as
+    ISO numeric codes.  Fuzzy matching uses an order-insensitive whole-string
+    similarity (``rapidfuzz.fuzz.token_sort_ratio``) so a partial substring
+    hit (``"various"`` containing ``"us"``) cannot produce a confident match.
     """
 
     def __init__(
@@ -179,9 +230,25 @@ class CountryResolver:
 
     def resolve(self, value: str) -> CountryMatch:
         """Resolve a single raw country string to a :class:`CountryMatch`."""
-        if value is None or (isinstance(value, float) and pd.isna(value)):
+        if _is_missing(value):
             return CountryMatch(str(value), None, None, None, None, 0.0, "unmatched")
         raw = str(value)
+        if isinstance(value, numbers.Real) and not isinstance(value, bool):
+            # Numeric input can only be an ISO numeric code.
+            if not math.isfinite(value) or float(value) != int(value):
+                return CountryMatch(raw, None, None, None, None, 0.0, "unmatched")
+            match = self._match_code(raw, str(int(value)))
+            if match is not None:
+                return match
+            return CountryMatch(raw, None, None, None, None, 0.0, "unmatched")
+        if raw.strip().casefold() in _MISSING_TOKENS:
+            return CountryMatch(raw, None, None, None, None, 0.0, "unmatched")
+        float_code = _FLOAT_CODE_RE.match(raw)
+        if float_code is not None:
+            match = self._match_code(raw, float_code.group(1))
+            if match is not None:
+                return match
+            return CountryMatch(raw, None, None, None, None, 0.0, "unmatched")
         key = normalize_key(raw)
         if not key:
             return CountryMatch(raw, None, None, None, None, 0.0, "unmatched")
@@ -218,7 +285,7 @@ class CountryResolver:
             return CountryMatch(raw, iso_a3, iso_a2, iso_numeric, name, 1.0, "exact")
 
         # 5. Fuzzy fallback.
-        if self.fuzzy:
+        if self.fuzzy and sum(ch.isalpha() for ch in key) >= _MIN_FUZZY_LEN:
             match = self._match_fuzzy(raw, key)
             if match is not None:
                 return match
@@ -240,10 +307,13 @@ class CountryResolver:
             One row per input with columns ``input``, ``iso_a3``, ``iso_a2``,
             ``iso_numeric``, ``name``, ``confidence`` and ``method``.  The
             index mirrors the input Series so results can be joined back.
+            Each distinct value is resolved once, so long columns with few
+            unique countries stay fast even when fuzzy matching is needed.
         """
         rows = []
+        cache: dict = {}
         for value in s:
-            m = self.resolve(value)
+            m = self._resolve_cached(value, cache)
             rows.append(
                 {
                     "input": m.input,
@@ -259,8 +329,21 @@ class CountryResolver:
 
     def unmatched(self, s: pd.Series) -> pd.Series:
         """Return the subset of ``s`` whose values fail to resolve."""
-        mask = [self.resolve(v).iso_a3 is None for v in s]
+        cache: dict = {}
+        mask = [self._resolve_cached(v, cache).iso_a3 is None for v in s]
         return s[pd.Series(mask, index=s.index)]
+
+    def _resolve_cached(self, value, cache: dict) -> CountryMatch:
+        """Resolve ``value`` once per distinct value within one bulk call."""
+        if _is_missing(value):
+            return self.resolve(value)
+        try:
+            hit = cache.get((type(value), value))
+        except TypeError:  # unhashable -- resolve directly
+            return self.resolve(value)
+        if hit is None:
+            hit = cache[(type(value), value)] = self.resolve(value)
+        return hit
 
     # -- internal resolution steps -----------------------------------------
 
@@ -307,7 +390,7 @@ class CountryResolver:
 
         pool = _fuzzy_pool()
         choices = [name for name, _ in pool]
-        results = process.extract(key, choices, scorer=fuzz.WRatio, limit=5)
+        results = process.extract(key, choices, scorer=fuzz.token_sort_ratio, limit=5)
         if not results:
             return None
         best_name, best_score, best_idx = results[0]
@@ -343,6 +426,16 @@ class CountryResolver:
         return CountryMatch(raw, iso_a3, iso_a2, iso_numeric, name, confidence, "fuzzy")
 
 
+def _is_missing(value) -> bool:
+    """Return ``True`` for scalar missing values (None/NaN/pd.NA/NaT)."""
+    if value is None:
+        return True
+    try:
+        return bool(pd.api.types.is_scalar(value) and pd.isna(value))
+    except (TypeError, ValueError):
+        return False
+
+
 # -- convenience functions --------------------------------------------------
 
 
@@ -364,7 +457,8 @@ def to_iso3(value: str | pd.Series, **kwargs) -> str | None | pd.Series:
     """
     resolver = CountryResolver(**kwargs)
     if isinstance(value, pd.Series):
-        return value.map(lambda v: resolver.resolve(v).iso_a3)
+        cache: dict = {}
+        return value.map(lambda v: resolver._resolve_cached(v, cache).iso_a3)
     return resolver.resolve(value).iso_a3
 
 

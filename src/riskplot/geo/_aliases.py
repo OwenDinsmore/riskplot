@@ -21,14 +21,19 @@ from typing import Any
 _PUNCT_RE = re.compile(r"[.,'’‘`\"()\[\]{}]+")
 _SEP_RE = re.compile(r"[-_/\\]+")
 _WS_RE = re.compile(r"\s+")
+# Abbreviated "Saint" ("St Lucia", "St. Kitts and Nevis") as a whole word
+# followed by another word -- a bare "st" stays Sao Tome's alpha-2 code.
+_SAINT_RE = re.compile(r"\bst\b(?= \S)")
 
 
 def normalize_key(value: str) -> str:
     """Return the canonical match key for a raw country string.
 
     Normalization strips diacritics, casefolds, removes punctuation, collapses
-    separators and whitespace.  It is applied to both user input and the alias
-    table so the two are compared on equal footing.  The original display
+    separators and whitespace, and expands the word ``"st"`` (when followed by
+    another word) to ``"saint"`` so ``"St. Lucia"`` and ``"Saint Lucia"``
+    share a key.  It is applied to both user input and the alias table so the
+    two are compared on equal footing.  The original display
     string is never mutated -- only the *key* used for matching.
 
     Parameters
@@ -49,6 +54,7 @@ def normalize_key(value: str) -> str:
     text = _PUNCT_RE.sub("", text)
     text = _SEP_RE.sub(" ", text)
     text = _WS_RE.sub(" ", text).strip()
+    text = _SAINT_RE.sub("saint", text)
     return text
 
 
