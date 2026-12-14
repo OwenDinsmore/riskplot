@@ -17,6 +17,12 @@ from .classification import (
     roc_curve,
     threshold_analysis,
 )
+from .decision import (
+    decision_curve,
+    interventions_avoided,
+    net_benefit,
+    treat_all_net_benefit,
+)
 from .importance import feature_importance, permutation_importance_plot
 from .learning import learning_curve, validation_curve
 from .regression import pred_vs_actual, qq_residuals, residual_plot
@@ -27,6 +33,10 @@ __all__ = [
     "confusion_matrix",
     "calibration_plot",
     "threshold_analysis",
+    "decision_curve",
+    "net_benefit",
+    "treat_all_net_benefit",
+    "interventions_avoided",
     "residual_plot",
     "pred_vs_actual",
     "qq_residuals",
