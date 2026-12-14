@@ -19,6 +19,7 @@ from .classification import (
 )
 from .importance import feature_importance, permutation_importance_plot
 from .learning import learning_curve, validation_curve
+from .ranking import cumulative_gains, gains_table, ks_plot, ks_statistic, lift_chart
 from .regression import pred_vs_actual, qq_residuals, residual_plot
 
 __all__ = [
@@ -27,6 +28,11 @@ __all__ = [
     "confusion_matrix",
     "calibration_plot",
     "threshold_analysis",
+    "gains_table",
+    "cumulative_gains",
+    "lift_chart",
+    "ks_plot",
+    "ks_statistic",
     "residual_plot",
     "pred_vs_actual",
     "qq_residuals",
