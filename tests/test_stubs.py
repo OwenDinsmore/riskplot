@@ -29,6 +29,10 @@ def test_ml_module_exposes_expected_api():
         "permutation_importance_plot",
         "learning_curve",
         "validation_curve",
+        "decision_curve",
+        "net_benefit",
+        "treat_all_net_benefit",
+        "interventions_avoided",
     ]:
         assert hasattr(ml, name)
 

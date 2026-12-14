@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.ml.decision`:** decision curve analysis (Vickers & Elkin) for
+  risk models. `decision_curve` plots net benefit against threshold
+  probability for one or several models (array, 2-D array or `{name: probs}`)
+  against the "treat all" / "treat none" policies, with an optional seeded
+  percentile bootstrap band and standardized net benefit; `ax.decision_curve`
+  exposes the curves and each model's useful threshold range. Helpers
+  `net_benefit`, `treat_all_net_benefit` and `interventions_avoided` (per 100
+  cases). Tie-safe (`p >= threshold` is flagged) and row-order independent;
+  rows missing a label or any model's probability are dropped with a warning;
+  string/boolean labels accepted; non-probability scores and thresholds
+  outside `(0, 1)` raise.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML

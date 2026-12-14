@@ -33,7 +33,9 @@ depends on them.
 ### Machine-learning diagnostics
 
 - **`riskplot.ml`** — classification, regression, feature-importance, and
-  learning-curve plots (framework-agnostic; inputs are arrays, never models)
+  learning-curve plots (framework-agnostic; inputs are arrays, never models),
+  plus decision curve analysis (`decision_curve`, `net_benefit`): does acting
+  on a risk model beat flagging everyone or no one?
 - **`riskplot.geo.ml`** — spatial cross-validation, residual maps, and spatial
   autocorrelation diagnostics
 
@@ -113,7 +115,7 @@ riskplot/
 ├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution
 ├── geo/        countries, choropleth, globe, points, cartogram, geometry
 │   └── ml/     splitters, cv_plot, residuals, autocorr
-├── ml/         classification, regression, importance, learning
+├── ml/         classification, regression, importance, learning, decision
 └── data/       bundled world geometry and country alias table
 ```
 
