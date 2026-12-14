@@ -20,6 +20,8 @@ depends on them.
 - **Heatmaps** — correlation matrices and risk matrices
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
+- **Loss exceedance curves** — EP/return-period curves, VaR/TVaR tables,
+  AEP/OEP from event-loss tables, bootstrap bands and risk-tolerance breaches
 - **Distributions, network, and surface plots**
 
 ### Geospatial (`riskplot.geo`)
@@ -104,13 +106,20 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+
+# Loss exceedance curve with 1-in-100 / 1-in-250 markers and a 90% bootstrap band.
+losses = np.random.default_rng(0).lognormal(12, 1.3, 10_000)
+ax = rp.exceedance_curve(losses, return_periods=[100, 250], ci=0.9)
+ax.exceedance_table["losses"]          # VaR / TVaR at the marked return periods
+rp.loss_quantiles(losses, [0.99, 0.995])  # the same table without plotting
 ```
 
 ## Package layout
 
 ```
 riskplot/
-├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution
+├── charts/     ridge, heatmap, waterfall, timeseries, exceedance, network, surface,
+│               distribution
 ├── geo/        countries, choropleth, globe, points, cartogram, geometry
 │   └── ml/     splitters, cv_plot, residuals, autocorr
 ├── ml/         classification, regression, importance, learning

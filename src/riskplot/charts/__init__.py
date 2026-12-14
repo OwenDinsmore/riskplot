@@ -16,6 +16,12 @@ from .distribution import (
     ViolinPlot,
     risk_distribution_summary,
 )
+from .exceedance import (
+    annual_losses,
+    exceedance_curve,
+    exceedance_probabilities,
+    loss_quantiles,
+)
 from .heatmap import (
     RiskHeatmap,
     correlation_heatmap,
@@ -58,6 +64,10 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "exceedance_curve",
+    "exceedance_probabilities",
+    "loss_quantiles",
+    "annual_losses",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are
