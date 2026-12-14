@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.exceedance`:** loss exceedance (EP) curves for simulated or
+  historical loss samples (also exported at the top level).
+  - `exceedance_curve` plots one or several curves against return period
+    (catastrophe-modelling convention) or exceedance probability (FAIR /
+    operational-risk convention), with optional scenario weights, 1-in-N VaR
+    markers, a percentile-bootstrap confidence band and a risk-tolerance curve
+    whose breaches are returned as `ax.tolerance_breaches`.
+  - `loss_quantiles` returns VaR (lower quantile, matches
+    `numpy.quantile(method="inverted_cdf")`) and TVaR / expected shortfall at
+    levels or return periods; TVaR stays correct when the distribution has
+    atoms such as many zero-loss years.
+  - `exceedance_probabilities` gives `P(L >= x)` and return period per distinct
+    loss; `annual_losses` builds AEP (sum) or OEP (max) annual losses from an
+    event-loss table, counting event-free simulated years as zero.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
