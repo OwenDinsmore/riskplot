@@ -20,6 +20,8 @@ depends on them.
 - **Heatmaps** — correlation matrices and risk matrices
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
+- **VaR backtesting** — Kupiec / Christoffersen exception tests, Basel traffic
+  light, and a returns-vs-VaR exception chart (`riskplot.charts.var_backtest`)
 - **Distributions, network, and surface plots**
 
 ### Geospatial (`riskplot.geo`)
@@ -105,6 +107,22 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### VaR backtesting
+
+```python
+returns = pd.Series(np.random.standard_t(4, 500) * 0.01,
+                    index=pd.bdate_range("2024-01-01", periods=500))
+var99 = -returns.rolling(250).quantile(0.01).shift(1)   # positive loss, made the day before
+
+rp.var_backtest(returns, var99, confidence=0.99)
+#        n_obs  n_exceptions  expected_exceptions  kupiec_p  independence_p  cc_p  zone ...
+ax = rp.var_backtest_plot(returns, {"hist 250d": var99}, confidence=0.99)
+ax.backtest          # the same summary table
+```
+
+The NaN warm-up rows are dropped with a warning. VaR quoted as a negative return
+quantile is detected automatically (`var_sign="auto"`).
 
 ## Package layout
 

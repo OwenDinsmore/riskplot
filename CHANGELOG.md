@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.var_backtest`:** VaR backtesting (also exported at the top
+  level).
+  - `var_backtest` summarises one or several VaR forecast series (DataFrame or
+    mapping) against realised returns: exception count vs expected, Kupiec
+    proportion-of-failures, Christoffersen independence and conditional
+    coverage LR tests, Basel traffic-light zone and plus-factor, mean/max loss
+    beyond VaR and the longest run of consecutive exceptions.
+  - `var_backtest_plot` draws returns against `-VaR` with exceptions marked and
+    attaches the summary as `ax.backtest`.
+  - Building blocks `var_exceptions`, `kupiec_pof`,
+    `christoffersen_independence` and `basel_traffic_light`. Series are aligned
+    on their index, missing rows (rolling warm-up) are dropped with a warning,
+    and the VaR sign convention is detected or can be given with `var_sign=`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
