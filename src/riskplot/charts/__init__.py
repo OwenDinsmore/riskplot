@@ -29,6 +29,14 @@ from .timeseries import (
     VaRTimeSeries,
     rolling_risk_metrics,
 )
+from .var_backtest import (
+    basel_traffic_light,
+    christoffersen_independence,
+    kupiec_pof,
+    var_backtest,
+    var_backtest_plot,
+    var_exceptions,
+)
 from .waterfall import (
     WaterfallChart,
     pnl_waterfall,
@@ -58,6 +66,12 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "var_exceptions",
+    "kupiec_pof",
+    "christoffersen_independence",
+    "basel_traffic_light",
+    "var_backtest",
+    "var_backtest_plot",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are
