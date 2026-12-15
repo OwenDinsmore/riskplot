@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.tornado`:** one-way sensitivity analysis.
+  - `one_way_sensitivity(model, base, ranges)` evaluates a callable at the base
+    case and at each input's low/high value (other inputs held at base) and
+    returns a table sorted by swing; `n_points=` also evaluates a grid so the
+    swing covers interior peaks and a `monotonic` flag is reported
+  - `tornado_chart` draws that table, any low/high output table, or a
+    `{name: (low, high)}` mapping: bars from the base output, largest swing on
+    top, input ranges in the labels, value annotations, `top_n`, and a whisker
+    where a non-monotonic output leaves the bars
+  - `spider_plot` draws output vs percentage change (or low/base/high
+    position) for every input
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
