@@ -29,6 +29,7 @@ from .timeseries import (
     VaRTimeSeries,
     rolling_risk_metrics,
 )
+from .tornado import one_way_sensitivity, spider_plot, tornado_chart
 from .waterfall import (
     WaterfallChart,
     pnl_waterfall,
@@ -58,6 +59,9 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "one_way_sensitivity",
+    "tornado_chart",
+    "spider_plot",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are

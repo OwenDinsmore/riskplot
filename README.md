@@ -20,6 +20,7 @@ depends on them.
 - **Heatmaps** — correlation matrices and risk matrices
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
+- **Tornado and spider charts** — one-way sensitivity of any model output to its inputs
 - **Distributions, network, and surface plots**
 
 ### Geospatial (`riskplot.geo`)
@@ -106,11 +107,28 @@ fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
 
+### Sensitivity analysis (tornado and spider charts)
+
+```python
+import riskplot as rp
+
+def npv(rate, growth, cost):
+    return sum(100 * (1 + growth) ** t / (1 + rate) ** t for t in range(1, 11)) - cost
+
+base = {"rate": 0.08, "growth": 0.02, "cost": 600}
+ranges = {"rate": (0.05, 0.12), "growth": (0.0, 0.05), "cost": (500, 700)}
+
+table = rp.one_way_sensitivity(npv, base, ranges, n_points=11)  # sorted by swing
+ax = rp.tornado_chart(table)          # bars from the base-case NPV
+ax = rp.spider_plot(npv, base, ranges)  # NPV vs % change in each input
+```
+
 ## Package layout
 
 ```
 riskplot/
-├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution
+├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution,
+│               tornado
 ├── geo/        countries, choropleth, globe, points, cartogram, geometry
 │   └── ml/     splitters, cv_plot, residuals, autocorr
 ├── ml/         classification, regression, importance, learning
