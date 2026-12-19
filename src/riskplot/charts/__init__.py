@@ -16,6 +16,7 @@ from .distribution import (
     ViolinPlot,
     risk_distribution_summary,
 )
+from .fan import breach_probability, fan_chart, path_quantiles
 from .heatmap import (
     RiskHeatmap,
     correlation_heatmap,
@@ -58,6 +59,9 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "fan_chart",
+    "path_quantiles",
+    "breach_probability",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are

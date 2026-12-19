@@ -20,6 +20,8 @@ depends on them.
 - **Heatmaps** — correlation matrices and risk matrices
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
+- **Fan charts** — quantile bands of Monte Carlo / scenario paths, with
+  first-passage breach probabilities for a threshold
 - **Distributions, network, and surface plots**
 
 ### Geospatial (`riskplot.geo`)
@@ -104,6 +106,12 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+
+# Fan chart of simulated paths: array (n_paths, n_steps) or DataFrame (time x paths)
+paths = 100 * np.exp(np.cumsum(np.random.normal(0, 0.02, (5000, 60)), axis=1))
+ax = rp.fan_chart(paths, bands=(0.5, 0.8, 0.95), threshold=85, n_sample_paths=5)
+rp.path_quantiles(paths, (0.05, 0.5, 0.95))   # per-step quantile table
+rp.breach_probability(paths, 85)              # P(touched 85 by step t)
 ```
 
 ## Package layout
