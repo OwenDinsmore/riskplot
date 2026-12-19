@@ -121,12 +121,33 @@ class ColorScheme:
 
     @staticmethod
     def get_risk_palette(n_colors: int = 4) -> list[str]:
-        """Get a risk-appropriate color palette."""
+        """Get a risk-appropriate color palette.
+
+        Parameters
+        ----------
+        n_colors : int, default 4
+            Number of colors to return.  Up to four colors are taken from
+            :attr:`RISK_COLORS` (low to critical); larger palettes are
+            interpolated along the reversed ``RdYlGn`` colormap.
+
+        Returns
+        -------
+        list of str
+            Hex color strings, always exactly ``n_colors`` long.
+
+        Raises
+        ------
+        ValueError
+            If ``n_colors`` is negative.
+        """
+        if n_colors < 0:
+            raise ValueError(f"n_colors must be non-negative, got {n_colors}")
         colors = list(ColorScheme.RISK_COLORS.values())
         if n_colors <= len(colors):
             return colors[:n_colors]
-        # Interpolate for more colors
-        return plt.cm.RdYlGn_r(np.linspace(0, 1, n_colors))
+        # Interpolate for more colors, returning hex strings so the return
+        # type matches the small-palette branch.
+        return [mcolors.to_hex(c) for c in plt.cm.RdYlGn_r(np.linspace(0, 1, n_colors))]
 
     @staticmethod
     def get_rating_palette() -> dict[str, str]:
