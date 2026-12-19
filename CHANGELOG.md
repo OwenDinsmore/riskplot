@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.risk_contribution`:** portfolio risk decomposition.
+  - `risk_contributions` gives Euler contributions (weight, marginal,
+    contribution, share) for volatility, VaR and Expected Shortfall. It works
+    parametrically (Gaussian, from a covariance and optional means) or
+    historically (from return scenarios: exact tail-mean ES, windowed VaR).
+    Contributions add up to the total. Also reports the diversification ratio,
+    re-orders a covariance DataFrame by name, and drops NaN scenarios with a
+    warning.
+  - `risk_parity_weights` gives equal-risk-contribution or custom risk-budget
+    long-only weights (cyclical coordinate descent).
+  - `risk_contribution_chart` draws risk share vs capital share bars, colours
+    hedges separately and adds optional budget markers.
+  - `examples/risk_contribution_example.py`
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
