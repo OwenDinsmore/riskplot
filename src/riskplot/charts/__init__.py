@@ -23,6 +23,11 @@ from .heatmap import (
     risk_matrix,
 )
 from .ridge import ridge_plot
+from .risk_contribution import (
+    risk_contribution_chart,
+    risk_contributions,
+    risk_parity_weights,
+)
 from .timeseries import (
     DrawdownChart,
     TimeSeriesRiskPlot,
@@ -58,6 +63,9 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "risk_contributions",
+    "risk_parity_weights",
+    "risk_contribution_chart",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are

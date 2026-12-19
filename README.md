@@ -19,6 +19,8 @@ depends on them.
 - **Ridge plots** — distribution comparisons across categories
 - **Heatmaps** — correlation matrices and risk matrices
 - **Waterfall charts** — risk attribution and P&L decomposition
+- **Risk contributions** — Euler decomposition of volatility / VaR / ES by position
+  (parametric or historical), risk-parity weights, weight-vs-risk-share bars
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
 
@@ -105,6 +107,25 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+#### Risk contributions and risk budgets
+
+```python
+cov = pd.DataFrame(...)                  # asset covariance, assets as index/columns
+weights = pd.Series({"Equity": 0.6, "Bonds": 0.4})
+
+table = rp.risk_contributions(weights, cov)                  # volatility, Euler split
+table = rp.risk_contributions(weights, returns=scenarios,    # historical 99% ES
+                              measure="es", alpha=0.99)
+table["pct_contribution"]                # shares sum to 1; hedges are negative
+erc = rp.risk_parity_weights(cov)        # equal risk contribution (or budget=...)
+fig, ax = rp.risk_contribution_chart(table, budget=[0.5, 0.5])
+```
+
+Contributions add up exactly to the portfolio total: closed-form Gaussian for
+`method="parametric"`, the mean of the worst scenarios for historical ES, and a
+window around the VaR scenario (rescaled to the VaR) for historical VaR.
+See `examples/risk_contribution_example.py`.
 
 ## Package layout
 
