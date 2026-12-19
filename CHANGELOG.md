@@ -5,6 +5,29 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.migration`**: credit rating migration matrices.
+  - `transition_matrix`: build from a rating-action panel `(entity, date, rating)`
+    with the cohort estimator (agency convention: a default inside the window
+    counts even if the entity is re-rated later, withdrawn end ratings in an
+    `NR` column or excluded) or the duration (Lando–Skødeberg generator)
+    estimator, where withdrawals censor the path. S&P/Fitch and Moody's scales
+    are inferred, `grades=True` collapses notches, and custom scales and
+    default labels are supported. Mixed date formats are accepted, NaN rows
+    are dropped with a warning, and conflicting same-day ratings warn.
+  - `TransitionMatrix`: `probabilities`, `counts`, `exposure`, `generator`,
+    `default_rates`, `summary()` (stable/upgrade/downgrade/default/withdrawn),
+    `square()` (withdrawal-adjusted Markov matrix), `to_horizon()`
+    (matrix power or `expm`), `cumulative_default()`, `plot()`.
+  - `migration_heatmap`: upgrades and downgrades in separate colours, cell
+    shade proportional to √p, diagonal outlined, `n=`/exposure row labels.
+  - `cumulative_default_curve`: PD term structure by rating.
+  - `rating_grade` helper, `SP_SCALE` / `MOODYS_SCALE`, and the example
+    `examples/rating_migration_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML

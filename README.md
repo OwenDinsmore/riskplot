@@ -20,6 +20,8 @@ depends on them.
 - **Heatmaps** — correlation matrices and risk matrices
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
+- **Rating migration** — cohort and continuous-time (duration) credit
+  transition matrices, migration heatmaps, cumulative default curves
 - **Distributions, network, and surface plots**
 
 ### Geospatial (`riskplot.geo`)
@@ -105,6 +107,25 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### Rating migration
+
+```python
+# One row per rating action: entity, date, rating (S&P/Fitch or Moody's
+# labels are ordered automatically; NR/WR = withdrawn, D/SD = default).
+tm = rp.transition_matrix(ratings, horizon=1.0, method="cohort", grades=True)
+tm.summary()                 # n, stable / upgrade / downgrade / default / withdrawn
+tm.default_rates             # 1-year PD by starting rating
+ax = rp.migration_heatmap(tm)  # upgrades green, downgrades red, diagonal outlined
+ax = rp.cumulative_default_curve(tm, years=range(1, 11))  # Markov extrapolation
+
+# Continuous-time estimator: counts intra-year paths (BB -> B -> D gives BB a
+# non-zero PD) and extrapolates to any horizon via expm(generator * t).
+td = rp.transition_matrix(ratings, method="duration")
+td.to_horizon(0.25)
+```
+
+See `examples/rating_migration_example.py`.
 
 ## Package layout
 
