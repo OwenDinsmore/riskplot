@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.fan` (new):** fan charts for simulated paths (Monte
+  Carlo, scenario or bootstrap output), as an `(n_paths, n_steps)` array or a
+  time x paths DataFrame.
+  - `path_quantiles` — per-step quantile table with the number of finite
+    paths used; NaN/inf (paths that end early) are ignored step by step.
+  - `breach_probability` — first-passage ("touched by step t") or marginal
+    probability of being below/above a threshold, inclusive or strict.
+  - `fan_chart` — nested central bands (default 50/80/95%), median and
+    optional mean, history series before the fan, seeded sample paths, and
+    a threshold line labelled with its breach probability by the last step.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
