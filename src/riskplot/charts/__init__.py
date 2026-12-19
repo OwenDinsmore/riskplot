@@ -22,6 +22,13 @@ from .heatmap import (
     exposure_heatmap,
     risk_matrix,
 )
+from .migration import (
+    TransitionMatrix,
+    cumulative_default_curve,
+    migration_heatmap,
+    rating_grade,
+    transition_matrix,
+)
 from .ridge import ridge_plot
 from .timeseries import (
     DrawdownChart,
@@ -58,6 +65,11 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "TransitionMatrix",
+    "transition_matrix",
+    "migration_heatmap",
+    "cumulative_default_curve",
+    "rating_grade",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are
