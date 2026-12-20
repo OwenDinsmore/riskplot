@@ -5,6 +5,31 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.dependence`**: tail-dependence and empirical-copula
+  diagnostics for measuring whether two risks crash together more than their
+  correlation implies.
+  - `tail_dependence(x, y, quantiles)` returns the empirical lower/upper
+    `λ(q) = P(V ≤ q | U ≤ q)` with joint-exceedance counts, the
+    Gaussian-copula benchmark at the same Kendall's τ (`ρ = sin(πτ/2)`,
+    computed exactly with Plackett's identity), the independence level,
+    the excess over Gaussian, the Longin–Solnik exceedance correlation and
+    optional seeded bootstrap intervals.
+  - `tail_dependence_matrix(df, q, tail, excess)` gives pairwise coefficients
+    from pairwise-complete rows, with `min_periods`.
+  - Plots: `copula_scatter` (rank scatter with shaded and counted tail
+    corners), `tail_dependence_plot` (`λ(q)` curves against the benchmarks
+    with bootstrap bands) and `tail_dependence_heatmap` (plain or
+    zero-centred excess).
+  - `pseudo_observations` and `gaussian_tail_dependence` helpers.
+  - Two Series are aligned on their index first. Pairs with a missing value
+    are dropped with a warning.
+  - The results are invariant to monotone transforms of either margin.
+  - Example: `examples/tail_dependence_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
