@@ -20,6 +20,10 @@ depends on them.
 - **Heatmaps** — correlation matrices and risk matrices
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
+- **Performance attribution** — Brinson-Fachler / Brinson-Hood-Beebower
+  allocation, selection and interaction effects, Carino-linked across periods
+  (`brinson_attribution`, `linked_attribution`, `attribution_plot`,
+  `attribution_waterfall`)
 - **Distributions, network, and surface plots**
 
 ### Geospatial (`riskplot.geo`)
@@ -110,7 +114,7 @@ fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 
 ```
 riskplot/
-├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution
+├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution, attribution
 ├── geo/        countries, choropleth, globe, points, cartogram, geometry
 │   └── ml/     splitters, cv_plot, residuals, autocorr
 ├── ml/         classification, regression, importance, learning
