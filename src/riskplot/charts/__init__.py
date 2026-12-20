@@ -8,6 +8,15 @@ compatibility.
 
 from __future__ import annotations
 
+from .concentration import (
+    concentration_by_group,
+    concentration_history,
+    concentration_history_plot,
+    concentration_metrics,
+    lorenz_curve,
+    lorenz_plot,
+    pareto_chart,
+)
 from .distribution import (
     BoxPlot,
     DensityComparison,
@@ -58,6 +67,13 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "concentration_metrics",
+    "lorenz_curve",
+    "concentration_by_group",
+    "concentration_history",
+    "lorenz_plot",
+    "pareto_chart",
+    "concentration_history_plot",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are
