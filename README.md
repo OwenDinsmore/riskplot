@@ -21,6 +21,8 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Tail dependence** — empirical copula scatter, `λ(q)` joint-extreme curves
+  vs a correlation-matched Gaussian copula, pairwise tail-dependence heatmaps
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +106,23 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+### Tail dependence
+
+Correlation says how two series move together on average. Tail dependence says
+how often their *worst* days coincide. A Gaussian copula, the assumption behind
+most correlation-based VaR and stress models, makes joint crashes vanish in the
+far tail. Real returns often do not behave that way.
+
+```python
+# returns: DataFrame of asset returns, one column per asset
+stats = rp.tail_dependence(returns["SPX"], returns["HY"], [0.01, 0.05, 0.1])
+stats[["tail", "q", "lambda", "gaussian", "excess", "n_joint"]]
+
+rp.copula_scatter(returns["SPX"], returns["HY"], q=0.05)      # rank scatter, tail corners counted
+rp.tail_dependence_plot(returns["SPX"], returns["HY"])        # λ(q) vs Gaussian + independence, bootstrap band
+rp.tail_dependence_heatmap(returns, q=0.05, excess=True)      # where joint crashes beat the Gaussian model
 ```
 
 ## Package layout

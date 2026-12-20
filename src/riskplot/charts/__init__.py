@@ -8,6 +8,15 @@ compatibility.
 
 from __future__ import annotations
 
+from .dependence import (
+    copula_scatter,
+    gaussian_tail_dependence,
+    pseudo_observations,
+    tail_dependence,
+    tail_dependence_heatmap,
+    tail_dependence_matrix,
+    tail_dependence_plot,
+)
 from .distribution import (
     BoxPlot,
     DensityComparison,
@@ -58,6 +67,13 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "pseudo_observations",
+    "gaussian_tail_dependence",
+    "tail_dependence",
+    "tail_dependence_matrix",
+    "copula_scatter",
+    "tail_dependence_plot",
+    "tail_dependence_heatmap",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are
