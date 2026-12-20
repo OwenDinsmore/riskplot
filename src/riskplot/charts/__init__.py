@@ -29,6 +29,12 @@ from .timeseries import (
     VaRTimeSeries,
     rolling_risk_metrics,
 )
+from .volatility import (
+    hodges_tompkins_factor,
+    realized_volatility,
+    volatility_cone,
+    volatility_cone_plot,
+)
 from .waterfall import (
     WaterfallChart,
     pnl_waterfall,
@@ -58,6 +64,10 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "realized_volatility",
+    "volatility_cone",
+    "volatility_cone_plot",
+    "hodges_tompkins_factor",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are
