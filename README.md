@@ -20,6 +20,9 @@ depends on them.
 - **Heatmaps** — correlation matrices and risk matrices
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
+- **Volatility cones** — realised volatility by look-back window (close-to-close,
+  Parkinson, Garman-Klass, Rogers-Satchell, Yang-Zhang) with the current
+  reading's percentile and optional implied-vol overlay
 - **Distributions, network, and surface plots**
 
 ### Geospatial (`riskplot.geo`)
@@ -104,6 +107,14 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+
+# Is volatility high for each horizon? (returns, or kind="prices";
+# pass an OHLC frame with estimator="yang_zhang" etc. for range estimators)
+returns = pd.Series(np.random.normal(0, 0.01, 1500))
+cone = rp.volatility_cone(returns, windows=(10, 21, 63, 126, 252),
+                          implied={21: 0.18, 63: 0.17})
+print(cone[["q10", "q50", "q90", "current", "current_percentile"]])
+fig, ax = rp.volatility_cone_plot(cone)
 ```
 
 ## Package layout
