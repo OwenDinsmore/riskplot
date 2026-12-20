@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.concentration`:** concentration-risk measures and charts.
+  `concentration_metrics` (HHI, normalised HHI, effective number of names
+  `1/HHI`, entropy effective N, Gini, top-k shares), `lorenz_curve`,
+  `concentration_by_group` (per-sector share, within-group effective N, share of
+  the name-level HHI, cross-group HHI), `concentration_history` for a dates ×
+  names panel, and the plotters `lorenz_plot`, `pareto_chart` (names needed to
+  reach a cumulative threshold, pooled "others" bar) and
+  `concentration_history_plot`. Signed exposures use `|x|` by default.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML

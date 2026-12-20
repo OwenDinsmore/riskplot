@@ -21,6 +21,7 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Concentration risk** — HHI, effective number of names, Gini/Lorenz, Pareto chart, by-sector breakdown and history
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +105,19 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+#### Concentration risk
+
+```python
+exposures = pd.Series({"ACME": 120.0, "Globex": 80.0, "Initech": 15.0, "Umbrella": 10.0})
+sector = pd.Series({"ACME": "energy", "Globex": "energy", "Initech": "tech", "Umbrella": "pharma"})
+
+rp.concentration_metrics(exposures)          # HHI, effective N = 1/HHI, Gini, top-k shares
+rp.concentration_by_group(exposures, sector) # share, within-sector effective N, HHI contribution
+ax = rp.pareto_chart(exposures, top=20, threshold=0.8)  # bars + cumulative share; ax.names_to_threshold
+ax = rp.lorenz_plot(exposures)               # call again on the same ax to compare books
+rp.concentration_history_plot(panel)         # dates x names panel -> effective N and top-k shares
 ```
 
 ## Package layout
