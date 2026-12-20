@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.attribution`:** Brinson performance attribution.
+  `brinson_attribution` splits active return into allocation, selection and
+  interaction per segment (Brinson-Fachler or Brinson-Hood-Beebower; optional
+  interaction-into-selection), handling off-benchmark and unheld segments;
+  `linked_attribution` links multi-period effects with the Carino method so
+  they sum to the geometric cumulative active return; `attribution_plot`
+  (grouped effect bars per segment) and `attribution_waterfall` (benchmark →
+  effects → portfolio).
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML

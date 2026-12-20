@@ -8,6 +8,15 @@ compatibility.
 
 from __future__ import annotations
 
+from .attribution import (
+    AttributionResult,
+    LinkedAttributionResult,
+    attribution_plot,
+    attribution_waterfall,
+    brinson_attribution,
+    carino_factor,
+    linked_attribution,
+)
 from .distribution import (
     BoxPlot,
     DensityComparison,
@@ -58,6 +67,13 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "AttributionResult",
+    "LinkedAttributionResult",
+    "brinson_attribution",
+    "linked_attribution",
+    "carino_factor",
+    "attribution_plot",
+    "attribution_waterfall",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are
