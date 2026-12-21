@@ -21,6 +21,9 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Hierarchical risk parity** — correlation-distance clustering, dendrogram,
+  quasi-diagonal correlation heatmap, HRP weights vs inverse-variance /
+  equal-weight / minimum-variance, and an allocation risk summary
 
 ### Geospatial (`riskplot.geo`)
 
@@ -106,11 +109,26 @@ fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
 
+### Hierarchical risk parity
+
+```python
+returns = pd.DataFrame(np.random.normal(0, 0.01, (500, 6)), columns=list("ABCDEF"))
+hrp = rp.hrp_weights(returns, method="single")   # López de Prado (2016)
+hrp.weights                                       # long-only, sums to 1
+hrp.clusters(3)                                   # flat clusters from the tree
+rp.allocation_summary({"HRP": hrp.weights,
+                       "IVP": rp.inverse_variance_weights(returns)},
+                      returns=returns, periods_per_year=252)
+fig, axes = rp.hrp_dashboard(hrp, n_clusters=3)   # dendrogram + heatmap + weights
+```
+
+See `examples/hrp_example.py` for an out-of-sample comparison.
+
 ## Package layout
 
 ```
 riskplot/
-├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution
+├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution, hrp
 ├── geo/        countries, choropleth, globe, points, cartogram, geometry
 │   └── ml/     splitters, cv_plot, residuals, autocorr
 ├── ml/         classification, regression, importance, learning
