@@ -106,6 +106,27 @@ fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
 
+### Performance ratios with uncertainty
+
+```python
+from riskplot.charts.performance import (
+    performance_metrics, deflated_sharpe_ratio,
+    sharpe_confidence_plot, rolling_ratio_plot, performance_scorecard_plot,
+)
+
+# returns: DataFrame of simple daily/monthly returns, one column per strategy
+m = performance_metrics(returns, benchmark=spx, risk_free=0.04)
+# CAGR, vol, Sharpe ± CI (skew/kurtosis-adjusted), PSR, min track record,
+# Sortino, Calmar, Omega, max drawdown, IR, beta, alpha ...
+
+res = deflated_sharpe_ratio(all_backtested_variants)
+print(res.summary())  # best-of-N Sharpe vs the no-skill hurdle
+
+fig, ax = sharpe_confidence_plot(all_backtested_variants, deflate=True)
+fig, ax = rolling_ratio_plot(returns["fund"], window=252)
+fig, ax = performance_scorecard_plot(m)
+```
+
 ## Package layout
 
 ```
