@@ -106,6 +106,26 @@ fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
 
+### Returns-based style analysis
+
+```python
+from riskplot.charts.style import (
+    style_analysis, rolling_style,
+    style_weights_plot, rolling_style_plot, style_fit_plot,
+)
+
+# fund: Series of fund returns; styles: DataFrame of style-index returns
+res = style_analysis(fund, styles, bootstrap=500)  # long-only, sums to 1
+print(res.summary())  # weights ± block-bootstrap CI, R², selection return, TE
+
+roll = rolling_style(fund, styles, window=36)
+roll.oos_summary()  # out-of-sample selection return vs the prior window's mix
+
+fig, ax = style_weights_plot(res)
+fig, axes = rolling_style_plot(roll)  # stacked-area style drift + rolling R²
+fig, axes = style_fit_plot(res)       # fund vs style portfolio, cum. selection
+```
+
 ## Package layout
 
 ```
