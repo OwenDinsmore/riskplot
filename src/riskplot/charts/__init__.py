@@ -85,3 +85,29 @@ try:  # pragma: no cover - dependency-dependent
     ]
 except ImportError:
     pass
+
+from .hrp import (  # noqa: E402
+    HRPResult,
+    allocation_comparison_plot,
+    allocation_summary,
+    correlation_distance,
+    hrp_dashboard,
+    hrp_dendrogram,
+    hrp_weights,
+    inverse_variance_weights,
+    min_variance_weights,
+    quasi_diagonal_heatmap,
+)
+
+__all__ += [
+    "HRPResult",
+    "hrp_weights",
+    "inverse_variance_weights",
+    "min_variance_weights",
+    "allocation_summary",
+    "correlation_distance",
+    "hrp_dendrogram",
+    "quasi_diagonal_heatmap",
+    "allocation_comparison_plot",
+    "hrp_dashboard",
+]

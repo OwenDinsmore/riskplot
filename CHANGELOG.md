@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.hrp`:** hierarchical risk parity (López de Prado, 2016)
+  and correlation clustering, numpy/scipy only.
+  - `hrp_weights` (returns or covariance; single/complete/average/ward linkage,
+    optional optimal leaf ordering) returning an `HRPResult` with weights,
+    quasi-diagonal order, linkage, and `clusters(k)` flat clusters
+  - baselines `inverse_variance_weights`, `min_variance_weights`
+  - `allocation_summary`: volatility, diversification ratio, effective N,
+    max weight, gross leverage and risk-contribution effective N per allocation
+  - charts `hrp_dendrogram` (optional cluster cut), `quasi_diagonal_heatmap`
+    (before/after reordering), `allocation_comparison_plot`, `hrp_dashboard`
+  - example `examples/hrp_example.py`
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
