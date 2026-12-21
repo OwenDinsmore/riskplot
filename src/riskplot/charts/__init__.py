@@ -16,6 +16,15 @@ from .distribution import (
     ViolinPlot,
     risk_distribution_summary,
 )
+from .frontier import (
+    FrontierPortfolio,
+    FrontierResult,
+    efficient_frontier,
+    estimate_inputs,
+    frontier_plot,
+    frontier_weights_plot,
+    portfolio_stats,
+)
 from .heatmap import (
     RiskHeatmap,
     correlation_heatmap,
@@ -58,6 +67,13 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "estimate_inputs",
+    "efficient_frontier",
+    "portfolio_stats",
+    "FrontierResult",
+    "FrontierPortfolio",
+    "frontier_plot",
+    "frontier_weights_plot",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are
