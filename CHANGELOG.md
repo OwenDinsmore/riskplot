@@ -5,6 +5,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.frontier`:** mean-variance efficient frontier.
+  - `estimate_inputs` annualises mean returns and covariance from a returns
+    panel, with optional Ledoit-Wolf (or fixed-intensity) shrinkage towards a
+    scaled identity.
+  - `efficient_frontier` uses the exact closed form when `bounds=None` (shorts
+    allowed) and SLSQP per target return for long-only or per-asset bounds;
+    the top of a bounded frontier is the exact LP maximum.  Returns a
+    `FrontierResult` with frontier points, weights, the minimum-variance and
+    max-Sharpe (tangency) portfolios, per-asset stats, `summary()` and
+    `efficiency(weights)` (return gap at the same vol, vol gap at the same
+    return).
+  - `portfolio_stats`, `frontier_plot` (assets, capital market line,
+    min-variance / tangency markers, existing portfolios with an arrow to the
+    frontier) and `frontier_weights_plot` (weight transition map).
+  - `examples/frontier_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
