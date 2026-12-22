@@ -21,6 +21,9 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Systemic-risk monitors** — point-in-time financial turbulence with
+  magnitude/correlation-surprise decomposition, absorption ratio and its
+  standardised shift, turbulent-episode detection and regime performance
 
 ### Geospatial (`riskplot.geo`)
 
@@ -106,11 +109,34 @@ fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
 
+### Systemic risk: turbulence and absorption ratio
+
+```python
+from riskplot.charts import (
+    absorption_ratio, absorption_ratio_plot, turbulence_index,
+    turbulence_plot, turbulent_periods,
+)
+
+# returns: DataFrame of daily asset-class returns (rows = dates)
+turb = turbulence_index(returns, window=250, shrinkage="ledoit-wolf")
+flags, episodes = turbulent_periods(turb, quantile=0.9)  # point-in-time threshold
+fig, ax = turbulence_plot(turb, smooth=20)
+
+ar = absorption_ratio(returns, window=500, halflife=250)  # k = ceil(n / 5)
+fig, (ax, ax_shift) = absorption_ratio_plot(ar, shift_threshold=1.0)
+```
+
+Turbulence at date *t* uses only the mean and covariance of returns before
+*t*, so it can be backtested.  `correlation_surprise` above 1 flags days where
+assets moved in an unusual *combination* even when no single move was extreme
+(Kinlaw & Turkington 2014).  See `examples/systemic_risk_example.py`.
+
 ## Package layout
 
 ```
 riskplot/
-├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution
+├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution,
+│               systemic
 ├── geo/        countries, choropleth, globe, points, cartogram, geometry
 │   └── ml/     splitters, cv_plot, residuals, autocorr
 ├── ml/         classification, regression, importance, learning

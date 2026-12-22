@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.systemic`:** systemic-risk regime monitors (numpy/scipy only).
+  - `turbulence_index` — Kritzman-Li financial turbulence (squared Mahalanobis
+    distance) estimated point-in-time from a trailing or expanding window, with
+    the Kinlaw-Turkington magnitude / correlation-surprise decomposition,
+    chi-square p-values, point-in-time percentiles, optional fixed or
+    Ledoit-Wolf shrinkage and a pseudo-inverse fallback flagged as `singular`
+  - `absorption_ratio` — rolling (optionally EWMA-weighted) share of variance in
+    the top-k eigenvectors of the covariance or correlation matrix, plus the
+    standardised short-vs-long shift
+  - `turbulent_periods` (expanding, full-sample or chi-square thresholds, with
+    contiguous episodes), `regime_performance`, `ledoit_wolf_shrinkage`
+  - charts: `turbulence_plot`, `correlation_surprise_plot`,
+    `absorption_ratio_plot`, `regime_performance_plot`,
+    `systemic_risk_dashboard`
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
