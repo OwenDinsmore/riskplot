@@ -20,6 +20,9 @@ depends on them.
 - **Heatmaps** — correlation matrices and risk matrices
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
+- **GARCH volatility** (`riskplot.charts.garch`) — GARCH / GJR-GARCH(1,1) fits
+  with normal or Student-t shocks, robust standard errors, volatility term
+  structure, news-impact curves, one-step VaR/ES and residual diagnostics
 - **Distributions, network, and surface plots**
 
 ### Geospatial (`riskplot.geo`)
@@ -106,11 +109,29 @@ fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
 
+### GARCH volatility
+
+```python
+from riskplot.charts.garch import compare_garch_models, garch_dashboard
+
+comp = compare_garch_models(daily_returns)    # GARCH/GJR x normal/t, ranked by BIC
+best = comp.best
+best.summary()                                # params, robust SEs, p-values
+best.diagnostics()                            # Ljung-Box on z and z², ARCH-LM, sign bias, KS
+best.term_structure([1, 21, 63, 252])         # annualised vol over each horizon
+best.value_at_risk([0.99])                    # one-step VaR / ES
+fig, axes = garch_dashboard(best)
+```
+
+`forecast_variance(h, origin=...)` and `plot_volatility_term_structure(...,
+origins=[...])` also forecast from in-sample dates; those use the full-sample
+parameters, so they are illustrations, not a point-in-time backtest.
+
 ## Package layout
 
 ```
 riskplot/
-├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution
+├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution, garch
 ├── geo/        countries, choropleth, globe, points, cartogram, geometry
 │   └── ml/     splitters, cv_plot, residuals, autocorr
 ├── ml/         classification, regression, importance, learning
