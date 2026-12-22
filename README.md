@@ -21,6 +21,9 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Yield curves** — Nelson-Siegel / Svensson fits to zero yields, par
+  yields or bond prices; forwards, discount factors, curve shape,
+  level/slope/curvature history and key-rate durations
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +108,32 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### Yield curves: Nelson-Siegel / Svensson
+
+```python
+from riskplot.charts.yieldcurve import (
+    bond_cashflows, curve_factors, fit_yield_curve, key_rate_durations,
+    yield_curve_plot,
+)
+
+# yields: Series of zero yields (decimals) indexed by tenor ("3M", "2Y", "10Y", ...)
+fit = fit_yield_curve(yields=yields, model="svensson")   # or kind="par", frequency=2
+fit.zero_rate([1, 5, 10]); fit.forward_rate(5, 10); fit.discount(7)
+fit.shape()           # normal / inverted / humped / trough / flat
+fig, ax = yield_curve_plot(fit)
+
+factors = curve_factors(panel)        # rows = dates, Diebold-Li fixed tau
+krd = key_rate_durations(fit, bond_cashflows(10, 0.04))  # sums to eff. duration
+```
+
+The fitted curve is a continuously compounded zero curve (inputs with
+periodic compounding are converted).  Betas are profiled out by least
+squares for every decay parameter on a grid, then refined, so the fit does
+not depend on a starting guess; par-yield and bond-price fits
+(`fit_bond_prices`) are seeded the same way and polished with nonlinear least
+squares.  See the module docstring for the cash-flow conventions and
+`examples/yield_curve_example.py`.
 
 ## Package layout
 
