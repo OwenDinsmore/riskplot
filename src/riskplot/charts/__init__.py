@@ -85,3 +85,29 @@ try:  # pragma: no cover - dependency-dependent
     ]
 except ImportError:
     pass
+
+from .systemic import (  # noqa: E402
+    absorption_ratio,
+    absorption_ratio_plot,
+    correlation_surprise_plot,
+    ledoit_wolf_shrinkage,
+    regime_performance,
+    regime_performance_plot,
+    systemic_risk_dashboard,
+    turbulence_index,
+    turbulence_plot,
+    turbulent_periods,
+)
+
+__all__ += [
+    "turbulence_index",
+    "turbulent_periods",
+    "regime_performance",
+    "absorption_ratio",
+    "ledoit_wolf_shrinkage",
+    "turbulence_plot",
+    "correlation_surprise_plot",
+    "absorption_ratio_plot",
+    "regime_performance_plot",
+    "systemic_risk_dashboard",
+]
