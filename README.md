@@ -21,6 +21,7 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Extreme value tail risk** (`riskplot.charts.evt`) — peaks-over-threshold GPD fits, tail VaR/ES with profile-likelihood CIs, threshold diagnostics, return levels
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +106,35 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### Extreme value tail risk
+
+Historical VaR has only a handful of points beyond the 99.9% quantile and the
+normal distribution understates fat tails.  `riskplot.charts.evt` fits a
+generalised Pareto distribution to losses over a high threshold
+(peaks over threshold) and extrapolates the tail.
+
+```python
+from riskplot.charts import evt
+
+# returns -> losses with losses=False
+fit = evt.fit_gpd(returns, losses=False, threshold_quantile=0.95)
+fit.var(0.999), fit.es(0.999)          # tail VaR / expected shortfall
+fit.var_ci(0.999)                       # profile-likelihood CI (asymmetric)
+evt.tail_risk_table(returns, losses=False, fit=fit)  # EVT vs empirical vs normal
+
+evt.suggest_threshold(returns, losses=False)  # shape-stability heuristic
+evt.mean_excess_plot(returns, losses=False)   # linear & rising => GPD tail
+evt.threshold_stability_plot(returns, losses=False)
+evt.hill_plot(returns, losses=False)
+evt.gpd_diagnostics_plot(fit)                 # QQ, PP, density, log-log tail
+evt.return_level_plot(fit)                    # loss exceeded once per m days
+fig, fit = evt.evt_dashboard(returns, losses=False)
+```
+
+When maximum likelihood is irregular (bounded tails, `xi <= -0.5`) the fit
+falls back to probability-weighted moments (`fit.method == "pwm"`) and
+standard errors are reported as NaN.
 
 ## Package layout
 
