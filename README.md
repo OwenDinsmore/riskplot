@@ -20,6 +20,10 @@ depends on them.
 - **Heatmaps** — correlation matrices and risk matrices
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
+- **Liquidity risk** — Amihud illiquidity, Roll and Corwin-Schultz spread
+  estimators, days-to-liquidate schedules at a participation rate with
+  spread and square-root impact costs, Bangia liquidity-adjusted VaR scaled
+  to each position's liquidation horizon
 - **Distributions, network, and surface plots**
 
 ### Geospatial (`riskplot.geo`)
@@ -104,6 +108,35 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+### Liquidity risk
+
+```python
+import pandas as pd
+from riskplot.charts.liquidity import (
+    corwin_schultz_spread, liquidation_schedule, liquidity_adjusted_var,
+    liquidity_dashboard,
+)
+
+positions = pd.Series({"Large": 20e6, "Small": 3e6})   # market values
+adv = pd.Series({"Large": 3e8, "Small": 6e6})          # average daily $ volume
+spread = pd.Series({"Large": 0.0005, "Small": 0.004})  # relative spreads
+vol = pd.Series({"Large": 0.015, "Small": 0.025})      # daily volatility
+
+# Trade at most 10% of ADV a day: days to liquidate, cash by day, costs
+sched = liquidation_schedule(positions, adv, participation=0.1,
+                             spread=spread, volatility=vol)
+sched.positions[["days_to_liquidate", "cost_bp"]]
+sched.days_to_fraction(0.9)
+
+# Bangia LVaR, market VaR scaled to each liquidation horizon
+lvar = liquidity_adjusted_var(positions, vol, spread, 0.5 * spread,
+                              liquidation_days=sched.positions["days"])
+fig, axes = liquidity_dashboard(sched, lvar)
+
+# Spread estimates from daily highs/lows when quotes are unavailable:
+# corwin_schultz_spread(high, low, window=60)
 ```
 
 ## Package layout
