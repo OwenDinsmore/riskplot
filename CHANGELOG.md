@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.blacklitterman`:** Black-Litterman expected returns and
+  allocations.
+  - `implied_risk_aversion` (from a market Sharpe ratio or excess return) and
+    `implied_returns` (reverse optimisation `Pi = delta * Sigma @ w_m`).
+  - `black_litterman`: absolute/relative views as dicts or `P`/`Q`; view
+    uncertainty by He-Litterman (`diag(P tau Sigma P')`), Idzorek confidences
+    (closed form, `c = 1` holds the view exactly, `c = 0` drops it) or an
+    explicit matrix; posterior mean and covariance via the form that allows
+    certain views, cross-checked against the precision form; unconstrained
+    weights on the prior or posterior covariance; exact per-view split of the
+    return change and of the weight tilt (`w = base + P' lambda`).
+  - Plots: `bl_returns_plot`, `bl_weights_plot`, `bl_view_contribution_plot`,
+    `bl_views_plot` and `black_litterman_dashboard`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
