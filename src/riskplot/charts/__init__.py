@@ -23,6 +23,20 @@ from .heatmap import (
     risk_matrix,
 )
 from .ridge import ridge_plot
+from .stress import (
+    FactorShockResult,
+    HistoricalStressResult,
+    ReverseStressResult,
+    factor_shock,
+    historical_stress,
+    reverse_stress,
+    reverse_stress_plot,
+    scenario_pnl_plot,
+    shock_plot,
+    stress_contribution_heatmap,
+    stress_dashboard,
+    worst_windows,
+)
 from .timeseries import (
     DrawdownChart,
     TimeSeriesRiskPlot,
@@ -58,6 +72,18 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "worst_windows",
+    "historical_stress",
+    "factor_shock",
+    "reverse_stress",
+    "HistoricalStressResult",
+    "FactorShockResult",
+    "ReverseStressResult",
+    "scenario_pnl_plot",
+    "stress_contribution_heatmap",
+    "shock_plot",
+    "reverse_stress_plot",
+    "stress_dashboard",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are

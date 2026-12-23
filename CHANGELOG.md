@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.stress`:** scenario stress testing.
+  - `worst_windows` finds the worst non-overlapping rolling windows for the
+    current weights (buy-and-hold P&L, greedy selection).
+  - `historical_stress` replays named or automatic windows on today's
+    weights: buy-and-hold (or summed-return) P&L, exact per-asset
+    contributions, in-window max drawdown and trough, worst asset.
+  - `factor_shock` propagates shocks on a subset of assets/factors through
+    the Gaussian conditional expectation (pseudo-inverse for redundant
+    shocks), with conditional standard deviations, confidence bands and the
+    portfolio P&L band.
+  - `reverse_stress` gives the closed-form most-likely (minimum Mahalanobis
+    distance) scenario that produces a target loss, its distance in sigmas,
+    Gaussian probability and per-asset z-scores.
+  - `scenario_pnl_plot`, `stress_contribution_heatmap`, `shock_plot`,
+    `reverse_stress_plot` and `stress_dashboard`.
+  - `examples/stress_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
