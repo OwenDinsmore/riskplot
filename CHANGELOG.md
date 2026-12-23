@@ -5,6 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.liquidity`:** liquidity risk from ordinary daily data.
+  - `amihud_illiquidity` (full-sample or rolling `mean(|r|/DV)`, zero-volume
+    days excluded), `roll_spread` (Roll 1984; `NaN` when the serial
+    covariance is non-negative instead of a biased 0) and
+    `corwin_schultz_spread` (Corwin-Schultz 2012 high-low estimator, optional
+    negative clipping), plus `spread_statistics` for spread mean/std.
+  - `liquidation_schedule`: days to liquidate at a participation rate of
+    ADV, remaining value by day, share of the portfolio in cash by day,
+    half-spread and square-root market-impact cost (`LiquidationSchedule`
+    with `horizon` and `days_to_fraction`).
+  - `liquidity_adjusted_var`: Bangia et al. (1999) exogenous liquidity cost
+    on top of parametric VaR, optional correlation matrix for the portfolio
+    VaR and liquidation-horizon scaling via `linear_liquidation_factor`
+    (`sqrt((n+1)(2n+1)/(6n))`).
+  - `spread_estimates_plot`, `liquidation_profile_plot`, `lvar_plot` and
+    `liquidity_dashboard`.
+  - `examples/liquidity_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
