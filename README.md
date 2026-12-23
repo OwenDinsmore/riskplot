@@ -20,6 +20,11 @@ depends on them.
 - **Heatmaps** — correlation matrices and risk matrices
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
+- **Credit portfolio loss** — Vasicek one-factor / ASRF model: closed-form
+  large-homogeneous-portfolio distribution, VaR and exact ES; seeded Monte
+  Carlo for heterogeneous EAD/PD/LGD/rho portfolios (Gaussian or t copula)
+  with economic capital and per-obligor ES contributions; Basel IRB capital
+  cross-check; correlation and granularity sensitivities
 - **Distributions, network, and surface plots**
 
 ### Geospatial (`riskplot.geo`)
@@ -106,11 +111,37 @@ fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
 
+### Credit portfolio loss
+
+```python
+import numpy as np
+import pandas as pd
+from riskplot.charts.creditportfolio import (
+    basel_irb_capital, credit_portfolio_dashboard, simulate_portfolio_loss,
+    vasicek_es, vasicek_quantile,
+)
+
+# Infinitely granular portfolio, PD 1%, rho 0.2: 99.9% default-rate quantile and ES
+vasicek_quantile(0.999, 0.01, 0.2), vasicek_es(0.999, 0.01, 0.2)
+
+# Basel IRB: PD 1%, LGD 45%, M 2.5 -> risk weight 92.32%
+basel_irb_capital(0.01, lgd=0.45, maturity=2.5)["risk_weight"]
+
+book = pd.DataFrame({"ead": np.random.lognormal(0, 1, 300),
+                     "pd": np.random.uniform(0.002, 0.04, 300),
+                     "lgd": 0.45, "rho": 0.15})
+result = simulate_portfolio_loss(book, alpha=0.999, n_sims=100_000, seed=1)
+result.summary()          # EL, UL, VaR, ES, economic capital, ASRF VaR, gap
+result.obligors           # per-obligor EL, ES contribution (sums to ES), ASRF capital
+fig, axes = credit_portfolio_dashboard(result)
+```
+
 ## Package layout
 
 ```
 riskplot/
-├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution
+├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution,
+│               creditportfolio
 ├── geo/        countries, choropleth, globe, points, cartogram, geometry
 │   └── ml/     splitters, cv_plot, residuals, autocorr
 ├── ml/         classification, regression, importance, learning

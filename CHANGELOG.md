@@ -5,6 +5,31 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.creditportfolio`:** credit portfolio loss under the
+  Vasicek one-factor (ASRF) model.
+  - `vasicek_cdf`, `vasicek_pdf`, `vasicek_quantile` and `vasicek_es` for the
+    large-homogeneous-portfolio loss fraction; ES uses the exact
+    bivariate-normal identity.
+  - `simulate_portfolio_loss`: seeded Monte Carlo for heterogeneous
+    EAD/PD/LGD/rho portfolios with exact conditional default sampling,
+    Gaussian or Student-t copula, credit VaR, ES (with standard error),
+    economic capital, per-obligor ES contributions that sum exactly to the
+    simulated ES, and each obligor's infinitely granular ASRF capital (the
+    VaR gap measures name concentration).
+  - `basel_irb_capital`: IRB `K`, risk weight and RWA with supervisory
+    correlations (corporate incl. SME size adjustment, retail mortgage,
+    revolving, other) and the corporate maturity adjustment.
+  - `correlation_sensitivity` and `granularity_curve` (exact binomial-mixture
+    VaR/ES of N-name portfolios vs the LHP limit, by quadrature).
+  - `loss_distribution_plot`, `contribution_plot`,
+    `correlation_sensitivity_plot`, `granularity_plot` and
+    `credit_portfolio_dashboard`.
+  - `examples/credit_portfolio_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
