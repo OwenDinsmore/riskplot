@@ -8,6 +8,22 @@ compatibility.
 
 from __future__ import annotations
 
+from .creditportfolio import (
+    CreditPortfolioResult,
+    basel_irb_capital,
+    contribution_plot,
+    correlation_sensitivity,
+    correlation_sensitivity_plot,
+    credit_portfolio_dashboard,
+    granularity_curve,
+    granularity_plot,
+    loss_distribution_plot,
+    simulate_portfolio_loss,
+    vasicek_cdf,
+    vasicek_es,
+    vasicek_pdf,
+    vasicek_quantile,
+)
 from .distribution import (
     BoxPlot,
     DensityComparison,
@@ -58,6 +74,20 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "CreditPortfolioResult",
+    "basel_irb_capital",
+    "contribution_plot",
+    "correlation_sensitivity",
+    "correlation_sensitivity_plot",
+    "credit_portfolio_dashboard",
+    "granularity_curve",
+    "granularity_plot",
+    "loss_distribution_plot",
+    "simulate_portfolio_loss",
+    "vasicek_cdf",
+    "vasicek_es",
+    "vasicek_pdf",
+    "vasicek_quantile",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are
