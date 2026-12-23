@@ -21,6 +21,10 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Black-Litterman** — equilibrium returns by reverse optimisation, views with
+  He-Litterman, Idzorek-confidence or explicit uncertainty, posterior returns
+  and weights, and an exact split of every return change and weight tilt by
+  view
 
 ### Geospatial (`riskplot.geo`)
 
@@ -110,7 +114,8 @@ fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 
 ```
 riskplot/
-├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution
+├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution,
+│               blacklitterman
 ├── geo/        countries, choropleth, globe, points, cartogram, geometry
 │   └── ml/     splitters, cv_plot, residuals, autocorr
 ├── ml/         classification, regression, importance, learning

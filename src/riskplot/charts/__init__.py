@@ -8,6 +8,17 @@ compatibility.
 
 from __future__ import annotations
 
+from .blacklitterman import (
+    BlackLittermanResult,
+    bl_returns_plot,
+    bl_view_contribution_plot,
+    bl_views_plot,
+    bl_weights_plot,
+    black_litterman,
+    black_litterman_dashboard,
+    implied_returns,
+    implied_risk_aversion,
+)
 from .distribution import (
     BoxPlot,
     DensityComparison,
@@ -58,6 +69,15 @@ __all__ = [
     "VaRTimeSeries",
     "DrawdownChart",
     "rolling_risk_metrics",
+    "implied_risk_aversion",
+    "implied_returns",
+    "black_litterman",
+    "BlackLittermanResult",
+    "bl_returns_plot",
+    "bl_weights_plot",
+    "bl_view_contribution_plot",
+    "bl_views_plot",
+    "black_litterman_dashboard",
 ]
 
 # Optional plotters that pull in extra dependencies.  Import failures are
