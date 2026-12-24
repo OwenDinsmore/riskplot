@@ -21,6 +21,8 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Expected-shortfall backtesting** (`riskplot.charts.esbacktest`) — Acerbi-Szekely
+  Z1/Z2/Z3 with simulated nulls, Du-Escanciano tests, traffic light, FZ0 model comparison
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +107,27 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### Expected-shortfall backtesting
+
+Is the ES model's tail as bad as it says, not just as frequent?
+
+```python
+from riskplot.charts import esbacktest as eb
+
+# returns: realised daily P&L; var, es: ex-ante 97.5% forecasts as positive losses
+bt = eb.es_backtest(returns, var, es, alpha=0.025, dist="normal", n_sim=10_000)
+bt.summary()   # breaches, mean severity, Z1/Z2/Z3 + simulated p-values, traffic light
+bt.tests       # also Du-Escanciano unconditional/conditional, severity bootstrap, binomial count
+fig, bt = eb.es_backtest_dashboard(returns, var, es, alpha=0.025)
+
+# which of two models is better? FZ0 loss + Diebold-Mariano vs the first model
+eb.compare_es_models(returns, {"hist-sim": (var_hs, es_hs), "t(5)": (var_t, es_t, "t", 5)})
+```
+
+The Z-test nulls simulate P&L from a zero-mean normal or Student-t scaled to
+match each day's VaR; pass `pit=` to use your own model's PITs for the
+Du-Escanciano tests and Z3.
 
 ## Package layout
 

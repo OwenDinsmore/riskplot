@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.esbacktest`:** expected-shortfall backtesting.
+  - `es_backtest`: Acerbi-Szekely Z1 (severity), Z2 (frequency + severity) and
+    Z3 (tail ranks, exact null expectation) with Monte Carlo p-values under a
+    normal or Student-t predictive family scaled to the supplied VaR;
+    Du-Escanciano (2017) unconditional and Box-Pierce conditional
+    cumulative-violation tests (asymptotic and simulated p-values); breach
+    severity bootstrap test; binomial breach count; Basel-style traffic light
+    and the fixed Acerbi-Szekely Z2 zones; `rolling_z2`; ES-consistency check
+    of the supplied ES against the null family.
+  - `fz0_loss` (Patton-Ziegel-Chen FZ0 joint VaR/ES score) and
+    `compare_es_models` (per-model Z tests, mean FZ0 loss, Diebold-Mariano with
+    Newey-West variance against a benchmark).
+  - `implied_es`, `acerbi_szekely_z1/z2/z3`, `du_escanciano_tests`,
+    `z2_traffic_light`.
+  - Plots: `es_backtest_plot`, `null_distribution_plot`,
+    `cumulative_violation_plot`, `rolling_z2_plot`, `es_backtest_dashboard`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
