@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.covariance`:** covariance estimation diagnostics.
+  - Estimators: ML sample covariance, Ledoit-Wolf shrinkage to the scaled
+    identity, Ledoit-Wolf constant-correlation shrinkage, Oracle Approximating
+    Shrinkage (Chen et al. 2010, eq. 23) and random-matrix eigenvalue clipping
+    of the correlation matrix (Laloux et al. 1999); all in numpy, no
+    scikit-learn.
+  - `eigen_spectrum` / `marchenko_pastur_bounds` / `marchenko_pastur_pdf`:
+    correlation eigenvalues against the Marchenko-Pastur bulk with a
+    market-mode-corrected noise variance.
+  - `covariance_diagnostics`: shrinkage, condition number, eigenvalue range,
+    effective rank and min-variance gross exposure per estimator.
+  - `covariance_backtest`: rolling fit / hold-out min-variance portfolios per
+    estimator with realised vs predicted volatility, bias ratio, turnover and
+    a Newey-West test of the variance reduction against the sample matrix.
+  - Plots: `eigen_spectrum_plot`, `shrinkage_spectrum_plot`,
+    `backtest_volatility_plot`, `covariance_dashboard`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML

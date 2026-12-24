@@ -21,6 +21,9 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Covariance estimation** (`riskplot.charts.covariance`) — Ledoit-Wolf,
+  constant-correlation and OAS shrinkage, Marchenko-Pastur noise bulk and
+  eigenvalue clipping, out-of-sample min-variance backtest
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +107,27 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+### Covariance estimation
+
+How much of a sample covariance matrix is noise, and which estimator gives
+the lowest realised risk out of sample?
+
+```python
+from riskplot.charts import covariance as cv
+
+# returns: DataFrame of periodic returns, rows = dates, columns = assets
+cv.covariance_diagnostics(returns)      # shrinkage, condition number, effective rank
+spec = cv.eigen_spectrum(returns)       # correlation eigenvalues vs Marchenko-Pastur
+spec.summary()                          # lambda_+, number of signal factors, market share
+lw = cv.ledoit_wolf(returns)            # also oas, constant_correlation_shrinkage, rmt_clip
+w = cv.min_variance_weights(lw)
+
+# rolling fit -> hold min-variance portfolios out of sample
+bt = cv.covariance_backtest(returns, window=126, horizon=21, periods_per_year=252)
+bt.summary()   # realised vs predicted vol, bias ratio, turnover, Newey-West test vs sample
+fig, bt = cv.covariance_dashboard(returns, window=126, periods_per_year=252)
 ```
 
 ## Package layout
