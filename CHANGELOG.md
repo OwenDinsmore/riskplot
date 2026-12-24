@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.drawdowns`:** drawdown episodes (peak/trough/recovery,
+  durations), drawdown scorecard (max drawdown, Ulcer and Pain indices,
+  DaR/CDaR, time underwater, longest drawdown/recovery), stationary block /
+  iid bootstrap and log-normal simulation of maximum drawdown and
+  longest-underwater distributions with loss-limit breach probabilities,
+  underwater / episode / distribution plots and a dashboard.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
