@@ -21,6 +21,10 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Volatility regimes** (`riskplot.charts.regimes`) — Markov-switching
+  calm/turbulent regimes with point-in-time filtered vs smoothed
+  probabilities, expected durations, regime-conditional correlations and
+  next-period mixture VaR/ES
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +109,23 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### Volatility regimes
+
+```python
+from riskplot.charts import regimes
+
+fit = regimes.fit_regimes(returns, n_regimes=2)   # Gaussian HMM by EM
+fit.summary()            # ann. mean/vol, persistence, expected duration per regime
+fit.current_regime       # from filtered (point-in-time) probabilities
+fit.mixture_var(0.99)    # next-period VaR/ES of the regime mixture
+regimes.select_n_regimes(returns, 3)                # AIC/BIC for K = 1..3
+pit = regimes.point_in_time_regimes(returns, min_obs=504, refit_every=21)
+fig = regimes.regime_dashboard(fit)
+```
+
+Smoothed probabilities use the full sample; trade only on `fit.filtered` or
+`point_in_time_regimes`, which re-estimates parameters on an expanding window.
 
 ## Package layout
 

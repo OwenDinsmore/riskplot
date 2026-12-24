@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.regimes`:** Markov-switching (Gaussian hidden Markov)
+  volatility regimes. `fit_regimes` (multi-start EM, regimes ordered by
+  volatility, optional shared mean, warm starts) returns filtered, smoothed and
+  predicted probabilities, a summary table, expected durations, stationary
+  mix, h-step regime forecasts and next-period mixture VaR/ES.
+  `select_n_regimes` (AIC/BIC), `regime_probabilities` (fixed-parameter
+  filter on new data), `regime_episodes`, `regime_conditional_stats`
+  (probability-weighted mean/vol/correlation of other assets per regime),
+  `point_in_time_regimes` (expanding-window refits, no look-ahead) and
+  `simulate_regimes`. Plots: `regime_probability_plot`,
+  `regime_shaded_plot`, `regime_density_plot`, `regime_dashboard`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
