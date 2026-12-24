@@ -21,6 +21,7 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Drawdown risk** (`riskplot.charts.drawdowns`) — drawdown episodes, Ulcer/Pain/CDaR scorecard, block-bootstrap max-drawdown distribution and loss-limit breach probability
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +106,33 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### Drawdown risk
+
+`riskplot.charts.drawdowns` measures how deep the hole gets and how long the
+climb out takes, then simulates the distribution of future maximum drawdowns
+so a loss limit can be given a probability.
+
+```python
+from riskplot.charts import drawdowns
+
+drawdowns.drawdown_episodes(returns, top_n=5)   # peak / trough / recovery, depth, durations
+drawdowns.drawdown_stats(returns)                # MDD, Ulcer, Pain, DaR/CDaR, time underwater
+
+# stationary block bootstrap keeps volatility clustering (method="iid"/"normal" also)
+sim = drawdowns.simulate_drawdowns(returns, horizon=252, seed=0)
+sim.prob_exceeds(0.20)            # P(max drawdown over the next year > 20%)
+sim.limit_for_probability(0.05)   # drawdown breached with 5% probability
+sim.summary()
+
+drawdowns.underwater_plot(returns, top_n=3)
+fig, sim = drawdowns.drawdown_dashboard(returns, limit=0.2, seed=0)
+```
+
+With `horizon` equal to the history length, `sim.observed_percentile` places
+the realised drawdown among simulated histories: near 1 under `method="iid"`
+means the drawdown came from clustered losses that independent draws don't
+reproduce.
 
 ## Package layout
 
