@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.counterparty`:** counterparty credit exposure and CVA.
+  - Simulators: `HullWhite` (flat initial curve, reprices `P(0, T)` exactly)
+    and `Vasicek` short rates with exact transitions and closed-form bonds;
+    `discount_factors`; `swap_schedule` / `simulation_grid` / `par_swap_rate`
+    / `swap_values` (path-wise vanilla payer/receiver swap MtM, spot or
+    forward start, coupons fixed on each path); `simulate_fx_forward` (GBM) with
+    closed-form EE/PFE in `fx_forward_exposure`.
+  - `CSA` collateral (threshold, own threshold, MTA, independent amount,
+    one- or two-way, margin period of risk lag) via `collateral_balance` and
+    `exposure_paths`; `exposure_profile` -> `ExposureProfile` (EE with standard
+    errors, ENE, PFE quantiles, effective EE, EPE, EEPE, IMM EAD, peaks).
+  - `cva` / `dva` with flat CDS-implied hazards, flat or path-wise discounting,
+    bucket table and Monte Carlo standard error; Hull-White (2012) wrong-way
+    risk with per-date hazard recalibration; first-to-default DVA.
+  - `CounterpartyBook`: netting sets with per-set CSAs, book profile/CVA/DVA,
+    path-wise pro-rata (Euler without collateral) EE and CVA allocation that
+    adds up exactly, standalone and incremental CVA, netting benefit.
+  - Plots: `exposure_profile_plot`, `exposure_paths_plot`, `collateral_plot`,
+    `cva_buckets_plot`, `contribution_plot`, `counterparty_dashboard`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML

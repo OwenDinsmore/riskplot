@@ -21,6 +21,8 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Counterparty credit exposure** (`riskplot.charts.counterparty`) — EE/PFE/EEPE profiles, CSA
+  collateral with margin period of risk, netting sets, CVA/DVA with wrong-way risk, trade allocation
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +107,38 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### Counterparty credit exposure
+
+Turn simulated MtM paths into exposure profiles, apply netting and collateral,
+and price and allocate CVA.
+
+```python
+from riskplot.charts import counterparty as cp
+
+hw = cp.HullWhite(kappa=0.05, sigma=0.01, f0=0.03)  # fits a flat 3% curve
+sched = cp.swap_schedule(10, 0.5)
+t = cp.simulation_grid(sched, steps_per_period=6)   # keeps every reset date
+r = hw.simulate(t, 4000, seed=0)
+v = cp.swap_values(hw, r, t, sched, notional=100e6)  # par payer swap, (paths, times)
+
+prof = cp.exposure_profile(v, t, csa=cp.CSA(threshold=1e6, mta=250e3, mpor=10 / 250))
+prof.summary                                          # EPE, EEPE, EAD = 1.4 EEPE, peak EE/PFE
+
+book = cp.CounterpartyBook(t, discount=cp.discount_factors(r, t))
+book.add_trade("swap", v, netting_set="isda")
+book.add_trade("fx", cp.simulate_fx_forward(1.1, 1.12, 1.0, t, n_paths=4000)[0])
+book.set_csa("isda", cp.CSA(threshold=1e6, mpor=10 / 250))
+book.cva(spread=0.015, recovery=0.4, wwr=0.5)          # Hull-White wrong-way risk
+book.allocate(spread=0.015)                            # standalone / Euler / incremental CVA
+fig, axes = cp.counterparty_dashboard(book, spread=0.015)
+```
+
+Values are from our side (positive = owed to us). Collateral available at `t`
+is the CSA balance from `t - MPoR` (rounded down to the grid). Hazard rates
+come from the credit triangle `s / (1 - R)`; with wrong-way risk the path-wise
+hazard `exp(a(t) + b z)` is recalibrated so average survival still matches the
+curve. `fx_forward_exposure` gives closed-form EE/PFE to check simulations.
 
 ## Package layout
 
