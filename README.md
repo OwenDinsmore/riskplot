@@ -21,6 +21,7 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Option book Greeks** (`riskplot.charts.greeks`) — BSM Greeks incl. vanna/volga/charm, dollar Greeks by underlying, spot x vol scenario ladders vs the Taylor approximation, P&L explain
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +106,26 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### Option book Greeks and scenario ladders
+
+```python
+from riskplot.charts import greeks as gk
+
+book = [
+    dict(underlying="SPX", type="call", strike=100, expiry=0.5, quantity=-10,
+         multiplier=100, spot=100, vol=0.20, rate=0.03),
+    dict(underlying="SPX", type="stock", quantity=300, spot=100),
+]
+gk.book_greeks(book)                      # dollar delta/gamma per 1%, vega per pt, theta per day
+lad = gk.scenario_ladder(book)            # spot -20..+20% x vol -10..+10 pts, full revaluation
+lad.error                                 # Taylor (delta/gamma/vega/vanna/volga/theta) minus full
+gk.pnl_explain(book, {"SPX": 96}, vol_shift=0.04, dt=1 / 365).to_frame()
+fig = gk.greeks_dashboard(book, lad)
+```
+
+Spot shocks are relative and scaled by each position's `beta`; vol shifts are
+absolute (0.05 = 5 vol points). See `examples/greeks_example.py`.
 
 ## Package layout
 
