@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.volsurface`:** implied volatility smiles and surfaces.
+  - `black_price` / `implied_vol`: vectorised Black (1976) pricing (with
+    discount factor, calls and puts) and a robust bisection inversion that
+    returns NaN outside the no-arbitrage price bounds.
+  - `fit_svi` -> `SVISlice`: raw-SVI fit per expiry with the Zeliade
+    quasi-explicit method (exact constrained inner least squares by active-set
+    enumeration, coarse-grid + Nelder-Mead outer search), constraints `b >= 0`,
+    `|rho| <= 1`, non-negative minimum variance and `b (1 + |rho|) <= 4`;
+    optional fit weights (e.g. vega). Slices expose ATM vol/skew, wing slopes,
+    Durrleman's `g(k)`, the implied risk-neutral density and a butterfly check
+    (min `g`, violation ranges, density mass, forward repricing).
+  - `fit_surface` -> `VolSurface`: fits a quote table given as vols or prices,
+    interpolates total variance linearly in expiry, checks consecutive slices
+    for calendar arbitrage and summarises every slice.
+  - `check_quotes`: model-free static-arbitrage screen (call-price
+    monotonicity and slope bounds, negative butterflies, total variance falling
+    with expiry).
+  - Plots: `smile_plot`, `total_variance_plot`, `density_plot`,
+    `term_structure_plot`, `surface_heatmap`, `vol_surface_dashboard`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
