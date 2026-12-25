@@ -5,6 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.greeks`:** option book Greeks and scenario ladders.
+  - Vectorised Black-Scholes-Merton `bsm_price` / `bsm_greeks` (delta, gamma,
+    vega, theta, rho, vanna, volga, charm; dividend/carry yield; expired
+    options at intrinsic) and safeguarded-Newton `implied_vol` (NaN outside
+    no-arbitrage bounds).
+  - Positions table (`load_positions`) of calls/puts/stock across
+    underlyings with multipliers and betas; `position_greeks` / `book_greeks`
+    with dollar Greeks (delta and beta-weighted delta per 1%, gamma per 1%,
+    vega per vol point, theta per day, rho per bp).
+  - `revalue`, `scenario_ladder` (spot x vol grid, optional horizon; full
+    revaluation vs delta, delta-gamma and full second-order Taylor, error grid,
+    worst scenario, trust region) and `spot_ladder` (optionally per
+    underlying).
+  - `pnl_explain`: Greek attribution of a realised move that adds up exactly
+    with an unexplained residual, per underlying; `greeks_profile` across spot.
+  - Plots: `ladder_heatmap`, `spot_ladder_plot`, `greeks_profile_plot`,
+    `pnl_explain_plot`, `greeks_dashboard`; example and README section.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
