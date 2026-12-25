@@ -21,6 +21,8 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Factor risk models** (`riskplot.charts.factorrisk`) — regression or PCA (Bai-Ng)
+  models, factor vs specific risk and tracking error by factor and asset, forecast bias test
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +107,32 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### Factor risk models
+
+How much of the portfolio's risk, or its tracking error, is factor bets versus
+stock picking, and did the model's risk forecasts hold up?
+
+```python
+from riskplot.charts import factorrisk as fr
+
+# returns: periods x assets; factors: periods x factors (omit for PCA)
+model = fr.fit_factor_model(returns, factors=factors, halflife=250)
+dec = fr.decompose_risk(model, weights, benchmark=bench_weights)
+dec.summary   # tracking error, factor vs specific risk, factor share, beta
+dec.factors   # active exposure, variance contribution/share, marginal risk per factor
+dec.assets    # per-asset Euler contributions (sum to the total) and specific risk
+fr.return_attribution(model, returns, weights)   # ex-post factor vs specific returns
+
+# rolling out-of-sample forecasts: bias statistic vs its band, QLIKE vs sample cov
+bt = fr.risk_forecast_backtest(returns, weights, factors=factors, window=250)
+fig, (model, dec) = fr.factor_risk_dashboard(returns, weights, factors=factors)
+```
+
+With `factors=None` the factors are principal components and their number is
+chosen with the Bai-Ng `IC_p2` criterion. For a complete panel the model
+reproduces each asset's sample variance exactly; it reallocates own variance
+between factor and specific parts rather than shrinking it.
 
 ## Package layout
 

@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.factorrisk`:** factor risk models.
+  - `fit_factor_model`: time-series regression on user factor returns (per-asset
+    gaps allowed) or statistical PCA with the Bai-Ng (2002) `IC_p2` choice of
+    the number of factors; optional exponential half-life; one
+    reliability-weighted estimator throughout, so `diag(B F B' + D)` equals the
+    sample variances on a complete panel. `FactorModel` exposes exposures,
+    factor covariance, specific variances, residuals, R-squared, model
+    covariance/correlation and a summary.
+  - `decompose_risk`: total or active (tracking-error) risk split into factor
+    and specific parts, per-factor exposure / Euler contribution / marginal
+    risk / correlation, per-asset Euler and specific contributions (sum
+    exactly to the total), benchmark risk and beta.
+  - `return_attribution`: ex-post factor vs specific returns that sum exactly.
+  - `risk_forecast_backtest`: rolling-window refits with no look-ahead, bias
+    statistic with its `1 +/- 1.96/sqrt(2n)` band and verdict, QLIKE loss and a
+    Diebold-Mariano (Newey-West) comparison against the sample covariance.
+  - Plots: `risk_decomposition_plot`, `exposure_plot`,
+    `asset_contribution_plot`, `scree_plot`, `r_squared_plot`,
+    `return_attribution_plot`, `bias_plot`, `factor_risk_dashboard`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
