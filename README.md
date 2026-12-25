@@ -21,6 +21,8 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Implied volatility surfaces** (`riskplot.charts.volsurface`) — SVI smile fits, butterfly/calendar
+  arbitrage checks, implied densities, model-free quote screen
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +107,30 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### Implied volatility surfaces
+
+Fit an arbitrage-checked smile to every expiry of an option book, find bad
+quotes, and read vols at strikes and expiries that do not trade.
+
+```python
+from riskplot.charts import volsurface as vs
+
+# quotes: columns T (years), strike, forward and iv, or price (+ kind, df)
+vs.check_quotes(quotes)           # model-free: non-monotone/negative-butterfly/calendar quotes
+surf = vs.fit_surface(quotes)     # one raw-SVI slice per expiry
+surf.summary                      # ATM vol & skew, fit RMSE, SVI params, wings, arbitrage flags
+surf.calendar_check()             # where consecutive slices cross
+surf.implied_vol(k=-0.1, T=0.75)  # total variance interpolated linearly in T
+s = surf.slices[0]
+s.butterfly_check()               # Durrleman g(k) minimum, violation ranges, density mass
+fig, axes = vs.vol_surface_dashboard(surf)
+```
+
+`k = log(K/F)` is log forward-moneyness. Slices are fitted with the Zeliade
+quasi-explicit method under `b (1 + |rho|) <= 4` and a non-negative minimum
+variance; butterfly arbitrage (a negative implied density) is checked with
+Durrleman's condition and calendar arbitrage by slice crossings.
 
 ## Package layout
 
