@@ -21,6 +21,9 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **PD model validation** (`riskplot.charts.pdvalidation`) — per-grade binomial/Jeffreys
+  calibration traffic lights, Hosmer-Lemeshow, Spiegelhalter, AUC/accuracy ratio
+  with DeLong CIs, rank-ordering breaks, grade HHI, PSI stability
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +108,30 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### PD model validation
+
+Are the PDs high enough grade by grade, does the rating still rank risk, and
+has the portfolio drifted?
+
+```python
+from riskplot.charts import pdvalidation as pv
+
+v = pv.PDValidation(pd_, default, period=year, auc_initial=0.80, rho=0.12)
+v.calibration      # per grade: n, defaults, PD, ODR + Jeffreys CI, binomial /
+                   # Jeffreys / Vasicek p-values, green/yellow/red light
+v.tests            # total defaults vs expected, Hosmer-Lemeshow, Spiegelhalter
+v.discrimination   # AUC and accuracy ratio with DeLong CIs
+v.auc_drop         # ECB test of the fall since initial validation
+v.ordering         # adjacent-grade ODR inversions (one-sided test)
+v.stability        # PSI of the grade mix per period vs the first
+print(v.to_markdown())
+fig = v.plot()     # calibration, CAP, traffic-light grid, grade mix
+pv.compare_auc(pd_, challenger_score, default)  # paired DeLong test
+```
+
+Small calibration p-values mean the PD is too low; the `*_over` columns test
+for over-conservative PDs. See `examples/pd_validation_example.py`.
 
 ## Package layout
 

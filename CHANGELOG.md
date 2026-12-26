@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.pdvalidation`:** IRB/IFRS 9-style PD model validation.
+  - `grade_calibration`: per-grade ODR vs PD with Jeffreys intervals, one-sided
+    binomial and Jeffreys tests in both directions, optional Vasicek
+    asset-correlation adjusted test, binomial traffic light; `master_scale`
+    to grade raw PDs.
+  - `calibration_tests`: total defaults vs expected (Poisson-binomial with
+    skewness-corrected normal approximation), Hosmer-Lemeshow (K or K-2 df),
+    Spiegelhalter Z.
+  - `rank_ordering`: adjacent-grade ODR inversions with a one-sided test.
+  - `auc_delong` (AUC/accuracy ratio with tie-aware DeLong SE), `compare_auc`
+    (paired DeLong), `auc_drop_test` (ECB AUC drop vs initial validation).
+  - `grade_concentration` (obligor or exposure HHI) and `population_stability`
+    (PSI per period with per-grade contributions).
+  - `PDValidation` report with findings, summary and markdown export; plots
+    `plot_grade_calibration`, `plot_traffic_light`, `plot_cap_curve`,
+    `plot_grade_mix` and `pdvalidation_dashboard`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
