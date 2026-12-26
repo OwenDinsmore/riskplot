@@ -21,6 +21,7 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Fixed-income rate risk** (`riskplot.charts.raterisk`) — DV01/duration/convexity, key-rate DV01s that sum to DV01, Basel IRRBB six-shock EVE scenarios vs Taylor approximations, curve PCA exposures and historical VaR, cash-flow gap ladder
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +106,29 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### Fixed-income rate risk
+
+```python
+from riskplot.charts import raterisk as rr
+
+curve = rr.ZeroCurve([0.25, 1, 2, 5, 10, 30], [0.040, 0.041, 0.039, 0.038, 0.040, 0.043])
+book = [
+    dict(name="UST10", face=2e6, coupon=0.045, maturity=9.6),        # semi-annual
+    dict(name="Deposits", face=-2.5e6, coupon=0.02, maturity=3.3, freq=4),
+]
+rr.rate_sensitivities(book, curve)          # PV, DV01, duration, convexity per position
+rr.bond_analytics(book, curve)              # clean/dirty, accrued, YTM, modified duration
+rr.key_rate_dv01(book, curve, by_position=True)   # KR01s; rows sum to DV01 exactly
+rr.scenario_pnl(book, curve)                # Basel IRRBB shocks: full vs duration(+convexity)
+rr.cashflow_ladder(book, curve)             # inflow/outflow/net/cumulative gap by bucket
+fig = rr.rate_risk_dashboard(book, curve)
+```
+
+Zero rates are continuously compounded; shocks are basis points of zero rate as
+a function of cash-flow time (scalar, `{tenor: bp}` or a callable). DV01 is the
+gain for a 1bp fall. `curve_pca` / `pca_exposure` / `historical_var` take a
+history of curve changes (periods x tenors, bp). See `examples/raterisk_example.py`.
 
 ## Package layout
 

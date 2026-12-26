@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.raterisk`:** interest-rate risk of a fixed-income book.
+  - `ZeroCurve` (continuous zero rates, linear, flat ends; discount factors,
+    forwards, shocked discounting); bond positions (signed face, coupon,
+    frequency, quantity) or a raw cash-flow table (`time`/`amount`) for
+    liabilities such as modelled deposits.
+  - `bond_analytics`: dirty/clean price, accrued, YTM, Macaulay/modified
+    duration, yield convexity, Fisher-Weil duration, DV01 per bond.
+  - `rate_sensitivities` (analytic PV/DV01/duration/convexity, NaN duration
+    for hedged books) and `key_rate_dv01` with tent bumps that sum exactly to
+    the parallel DV01 (analytic or bump-and-revalue).
+  - `scenario_pnl`: full revaluation under any shock shape vs first- and
+    second-order Taylor P&L; built-in Basel IRRBB six standardised shocks
+    (`irrbb_scenarios`) with the worst delta-EVE scenario; `price_shift_profile`.
+  - `curve_pca` (sign-fixed level/slope/curvature), `pca_exposure` and
+    full-revaluation `historical_var` (VaR/ES, horizon scaling).
+  - `cashflow_ladder`: inflow/outflow/net/cumulative gap (undiscounted and PV).
+  - Plots: `krd_plot`, `scenario_plot`, `price_shift_plot`,
+    `cashflow_ladder_plot`, `pca_loadings_plot`, `rate_risk_dashboard`;
+    example and README section.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
