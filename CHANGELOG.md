@@ -5,6 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.pairs`:** pairs trading and cointegration spread risk.
+  - `engle_granger` (OLS hedge ratio, ADF on residuals with AIC/BIC or fixed
+    lags, MacKinnon 2010 critical values, optional simulated p-value) and a
+    vectorised `eg_null_distribution` (one or both regression directions).
+  - `half_life`: AR(1)/Ornstein-Uhlenbeck fit with half-life CI, reversion
+    speed, long-run mean and equilibrium volatility.
+  - `rolling_hedge_ratio`, `kalman_hedge_ratio` (one-step-ahead,
+    point-in-time z-scores) and `cointegration_stability` (rolling EG stats
+    vs the window-length critical value).
+  - `screen_pairs`: every pair, both directions, simulated p-values for the
+    min-of-two statistic and Benjamini-Hochberg q-values.
+  - `zscore_positions` band rule and `backtest_pairs`: trailing-window hedge
+    ratio and bands, hedge frozen per trade, one-bar lag, costs on gross
+    notional, stop-loss lockout and time stop; daily P&L, trade blotter (exit
+    reason, holding, MAE) and summary.
+  - Plots: `spread_plot`, `hedge_ratio_plot`, `stability_plot`,
+    `pairs_pnl_plot`, `trade_distribution_plot`, `pairs_dashboard`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
