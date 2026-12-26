@@ -21,6 +21,7 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Pairs trading / cointegration spread risk** (`riskplot.charts.pairs`) — Engle-Granger with MacKinnon and simulated p-values, OU half-life with CI, rolling/Kalman hedge ratios, rolling cointegration stability, BH-corrected pair screens, point-in-time band backtest with trade blotter and MAE
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +105,24 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+### Pairs trading and cointegration spread risk
+
+```python
+from riskplot.charts import pairs as pr
+
+eg = pr.engle_granger(prices["KO"], prices["PEP"], log=True, n_sim=999)
+eg.summary()                       # hedge ratio, EG stat vs 5% cv, p-value, half-life
+
+screen = pr.screen_pairs(prices, n_sim=2000)   # every pair, BH q-values
+stab = pr.cointegration_stability(prices["KO"], prices["PEP"], window=250, log=True)
+
+# point in time: hedge ratio and bands from the trailing 250 bars only
+bt = pr.backtest_pairs(prices["KO"], prices["PEP"], lookback=250, entry=2, exit=0.5,
+                       stop=4, max_holding=2 * eg.half_life.half_life, cost_bps=5)
+bt.summary, bt.trades              # hit rate, Sharpe, drawdown, stop rate; blotter w/ MAE
+fig = pr.pairs_dashboard(bt, stab)
 ```
 
 ## Package layout
