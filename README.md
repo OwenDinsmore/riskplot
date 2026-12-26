@@ -21,6 +21,8 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **CDS curves** (`riskplot.charts.cdscurve`) — hazard-curve bootstrapping from par
+  spreads or upfronts, survival/default probabilities, CS01 ladders, Rec01, JTD
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +107,32 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### CDS curves and spread risk
+
+What default probabilities do the spreads imply, and how does the book move
+when they widen?
+
+```python
+from riskplot.charts import cdscurve as cc
+
+curve = cc.bootstrap_hazard([1, 3, 5, 7, 10], [60, 90, 120, 140, 150],
+                            recovery=0.4, discount=0.03)  # or a DiscountCurve
+curve.quotes                      # hazards, repriced par spreads, arbitrage flags
+cc.default_probabilities(curve)   # survival, cumulative/conditional PD vs s/(1-R)
+
+book = [cc.CDSTrade(5, 100, notional=10e6), cc.CDSTrade(10, 100, side="sell")]
+rep = cc.cds_risk(book, curve)    # MtM, CS01 (+/-), convexity, Rec01, IR01, JTD
+rep.bucketed_cs01                 # per-tenor CS01 (re-bootstrapped bumps)
+cc.spread_scenarios(book, curve)  # full revaluation vs CS01 / CS01 + convexity
+fig, rep, scen = cc.cds_dashboard(book, curve)
+```
+
+Legs are priced in closed form on piecewise-constant hazards and
+piecewise-flat forwards (quarterly coupons, ACT/360, accrual on default), so
+bootstrapped curves reprice their quotes to ~1e-8 bp. Standard-coupon quotes
+work too: `bootstrap_hazard(tenors, upfronts=..., coupon_bp=100)`, and
+`spread_to_upfront` / `upfront_to_spread` convert with a flat hazard.
 
 ## Package layout
 

@@ -5,6 +5,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.cdscurve`:** single-name CDS curves and spread risk.
+  - `bootstrap_hazard`: piecewise-constant hazard curve stripped tenor by
+    tenor from par spreads or standard-coupon points upfront; quotes needing a
+    negative forward hazard are floored and flagged with their pricing error.
+  - `HazardCurve` (survival, cumulative/conditional PDs, forward hazards, par
+    spreads), `DiscountCurve` (piecewise-flat forwards from zero rates) and
+    `cds_legs`, which gives the exact closed-form protection leg and RPV01
+    (short front stub, ACT/360, accrual on default).
+  - `CDSTrade` MtM/upfront/legs; `cds_risk` with parallel and bucketed CS01
+    (re-bootstrapped), spread convexity, Rec01, IR01 and jump-to-default;
+    `spread_scenarios` (full revaluation vs CS01 and CS01 + convexity);
+    `default_probabilities` vs the credit triangle; `spread_to_upfront` /
+    `upfront_to_spread`.
+  - Plots: `hazard_curve_plot`, `default_probability_plot`,
+    `cs01_ladder_plot`, `spread_scenario_plot`, `cds_dashboard`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
