@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.dcc`:** dynamic conditional correlation (Engle 2002).
+  - `garch11_fit`: Gaussian QML GARCH(1,1) (constrained, scale-invariant,
+    one-step variance forecast, half-life).
+  - `dcc_fit` / `DCCResult`: two-step QML DCC(1,1) with correlation
+    targeting, second-step Hessian standard errors, one-step-ahead
+    correlation and covariance paths, likelihood-ratio test against constant
+    conditional correlation with an optional parametric-bootstrap p-value,
+    `forecast()` (mean-reverting GARCH variances, Engle-Sheppard correlation
+    approximation, h-period portfolio volatility), `summary()`,
+    `to_markdown()`.
+  - `dcc_point_in_time`: expanding-window refits with frozen parameters, so
+    no correlation uses future data or future-fitted parameters.
+  - `compare_correlation_models`: DCC (in-sample and point-in-time) vs CCC,
+    EWMA and rolling correlations on the same rows: correlation
+    log-likelihood, Newey-West t vs CCC, portfolio QLIKE, correlation
+    turnover.
+  - `simulate_dcc`; plots `correlation_path_plot`,
+    `correlation_matrix_plot`, `portfolio_vol_plot`, `dcc_dashboard`;
+    example `examples/dcc_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
