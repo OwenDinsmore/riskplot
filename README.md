@@ -21,6 +21,11 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Operational-risk capital** (`riskplot.charts.oprisk`) — loss distribution
+  approach: truncation-aware lognormal / spliced lognormal-GPD severity,
+  Poisson / negative binomial frequency, Panjer / FFT / Monte Carlo compound
+  VaR vs the single-loss approximation, bootstrap capital CI, copula cell
+  aggregation, Basel III SMA cross-check
 
 ### Geospatial (`riskplot.geo`)
 
@@ -106,11 +111,40 @@ fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
 
+### Operational-risk capital (LDA)
+
+How much could operational losses cost in a bad year, and how sure is that
+number?
+
+```python
+from riskplot.charts import oprisk as op
+
+# events: one row per recorded loss with year, cell and amount (above a 20k threshold)
+model = op.fit_lda(events, threshold=20_000)       # severity 'auto': lognormal vs spliced GPD tail by AIC
+model.method_comparison()        # 99.9% VaR by Panjer, FFT, Monte Carlo (+CI), SLA, mean-corrected SLA
+cap = model.capital(q=0.999, n_boot=200, seed=0)   # EL, VaR, UL, ES, parameter-bootstrap VaR CI
+print(model.to_markdown())
+
+cells = op.fit_cells(events, cell_col="cell", threshold=20_000)
+agg = op.aggregate_cells(cells, correlation=0.25)  # Gaussian copula: diversification + contributions
+op.sma_capital(12e9, annual_losses=annual_totals)  # Basel III BIC x ILM
+
+fig, axes = op.oprisk_dashboard(model)             # severity fit, frequency, annual loss, VaR by method
+```
+
+The severity is fitted conditionally on exceeding the collection threshold
+(fitting truncated data as if complete understates sigma and the tail). The
+single-loss approximation alone misses 20-40% of the 99.9% VaR at realistic
+frequencies; the mean-corrected version is within a few percent. The
+parameter bootstrap is usually much wider than the Monte Carlo error: with ten
+years of data the 99.9% VaR is uncertain by a factor of two or more.
+
 ## Package layout
 
 ```
 riskplot/
-├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution
+├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution,
+│               oprisk
 ├── geo/        countries, choropleth, globe, points, cartogram, geometry
 │   └── ml/     splitters, cv_plot, residuals, autocorr
 ├── ml/         classification, regression, importance, learning
