@@ -21,6 +21,9 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Loss reserving** (`riskplot.charts.reserving`) — claims-triangle chain
+  ladder with Mack standard errors, ODP bootstrap reserve distribution,
+  Bornhuetter-Ferguson, Mack assumption tests, actual vs expected
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +107,25 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+### Loss reserving (claims triangles)
+
+How much will claims already incurred still cost, and how uncertain is that?
+
+```python
+from riskplot.charts import reserving as rv
+
+tri = rv.taylor_ashe()                       # or rv.triangle_from_long(claims, "ay", "age", "paid")
+cl = rv.chain_ladder(tri)                    # volume-weighted factors; tail=1.02 or "exponential"
+print(cl.to_markdown())                      # reserve 18,680,856, Mack SE 2,447,095 (Mack 1993)
+boot = rv.bootstrap_odp(tri, n_sims=5000, seed=0)   # England-Verrall ODP bootstrap
+boot.summary()                               # mean, SD, CV, 75/90/95/99/99.5% by origin and total
+bf = rv.bornhuetter_ferguson(tri, premium=8e6, elr=0.65)
+rv.development_correlation_test(tri); rv.calendar_year_test(tri)   # Mack (1994)
+rv.actual_vs_expected(last_quarter_triangle, tri)                  # did the new diagonal surprise?
+
+fig, axes = rv.reserving_dashboard(tri)      # factor heatmap, development, reserves +/- 2 SE, distribution
 ```
 
 ## Package layout
