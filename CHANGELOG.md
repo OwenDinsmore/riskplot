@@ -5,6 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.oprisk`:** operational-risk capital with the loss
+  distribution approach.
+  - Severity: left-truncated lognormal MLE (`fit_lognormal`) and a spliced
+    lognormal body / GPD tail (`fit_spliced`), chosen by AIC; frequency:
+    Poisson or method-of-moments negative binomial with a dispersion test
+    (`fit_frequency`).
+  - Compound annual loss by Panjer recursion (`compound_panjer`), tilted FFT
+    (`compound_fft`) or Monte Carlo with exact order-statistic quantile CIs;
+    mass-preserving `discretize_severity`; `single_loss_approximation` with
+    Degen's mean correction.
+  - `fit_lda` / `LDAModel`: `capital` (EL, VaR, UL, ES, parametric-bootstrap
+    VaR CI), `method_comparison`, `summary`, `to_markdown`; `fit_cells` and
+    `aggregate_cells` (Gaussian copula via Iman-Conover, diversification
+    benefit, Euler-style contributions); Basel III `sma_capital`.
+  - Plots: `severity_fit_plot`, `frequency_plot`, `annual_loss_plot`,
+    `method_comparison_plot`, `cell_aggregation_plot`, `oprisk_dashboard`;
+    example `examples/oprisk_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
