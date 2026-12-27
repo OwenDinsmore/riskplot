@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.reserving`:** actuarial loss reserving from claims
+  development triangles.
+  - Triangle helpers: `triangle_from_long`, `to_incremental`, `to_cumulative`
+    and the Taylor-Ashe benchmark `taylor_ashe`.
+  - `chain_ladder` / `ChainLadder`: volume-weighted age-to-age factors, user or
+    exponential tail, Mack (1993) sigma estimates (with the last-period
+    extrapolation), per-origin and total prediction errors (`mack_se`),
+    `summary`, `factor_table`, `to_markdown`; reproduces Mack's published
+    Taylor-Ashe reserves and standard errors to the unit.
+  - `bootstrap_odp`: England-Verrall over-dispersed Poisson bootstrap with
+    adjusted Pearson residuals and gamma process variance (seeded), giving a
+    reserve distribution by origin and in total.
+  - `bornhuetter_ferguson` from premium x expected loss ratio or any prior
+    ultimate.
+  - Diagnostics: `mack_residuals`, Mack (1994) `development_correlation_test`
+    and `calendar_year_test`, `actual_vs_expected` for a newly added diagonal.
+  - Plots: `triangle_heatmap`, `development_plot`,
+    `reserve_distribution_plot`, `residual_plot`, `reserve_summary_plot`,
+    `reserving_dashboard`; example `examples/reserving_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
