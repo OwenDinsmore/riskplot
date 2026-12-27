@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.varbacktest`:** Value-at-Risk backtesting.
+  - `var_backtest` / `VaRBacktest`: Kupiec POF, Christoffersen independence and
+    conditional coverage, Christoffersen-Pelletier Weibull duration test (with
+    censored first/last spells), Engle-Manganelli dynamic quantile test, each
+    with an optional Monte Carlo p-value under the exact i.i.d.
+    Bernoulli(alpha) null; Basel traffic light with plus factor; `summary()`
+    and `to_markdown()`.
+  - Building blocks: `kupiec_pof`, `christoffersen_independence`,
+    `conditional_coverage`, `hit_durations`, `duration_test`,
+    `dynamic_quantile_test`, `basel_traffic_light`, `tick_loss`,
+    `rolling_var_backtest`.
+  - `compare_var_models`: per-model backtests ranked by mean tick (quantile)
+    loss, with a Newey-West Diebold-Mariano test against a benchmark.
+  - Plots: `var_exceedance_plot`, `traffic_light_plot`, `duration_plot`,
+    `backtest_pvalue_plot`, `model_comparison_plot`,
+    `var_backtest_dashboard`; example `examples/var_backtest_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
