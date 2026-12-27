@@ -21,6 +21,9 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **VaR backtesting** (`riskplot.charts.varbacktest`) — Kupiec POF, Christoffersen
+  independence/conditional coverage, duration and dynamic-quantile tests with
+  Monte Carlo p-values, Basel traffic light, tick-loss model comparison
 
 ### Geospatial (`riskplot.geo`)
 
@@ -106,11 +109,38 @@ fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
 
+### VaR backtesting
+
+Does the VaR model breach as often as it promises, and are the breaches
+independent and unpredictable?
+
+```python
+from riskplot.charts import varbacktest as vb
+
+# returns: realised daily P&L; var: ex-ante 99% forecasts as positive losses
+bt = vb.var_backtest(returns, var, alpha=0.01, n_sim=999, seed=0)
+bt.tests       # pof, independence, conditional_coverage, duration, dq: stat, df, p, Monte Carlo p
+bt.summary()   # exceptions vs expected, Basel zone + plus factor, rejected tests
+print(bt.to_markdown())
+
+vb.basel_traffic_light(6)                          # 250 days at 99%: yellow, plus factor 0.50
+roll = vb.rolling_var_backtest(returns, var, 0.01, window=250)
+table = vb.compare_var_models(returns, {"hs": var_hs, "garch": var_garch}, 0.01)  # tick loss + DM test
+
+fig, axes = vb.var_backtest_dashboard(bt)          # exceedances, rolling zone, durations, p-values
+```
+
+The asymptotic chi-square p-values of the duration and DQ tests reject a
+correct 99% model far too often at realistic sample sizes (about 15% at a 5%
+level with 500 days); the Monte Carlo p-values (exact i.i.d. Bernoulli null)
+are close to nominal, so pass `n_sim` when the verdict matters.
+
 ## Package layout
 
 ```
 riskplot/
-├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution
+├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution,
+│               varbacktest
 ├── geo/        countries, choropleth, globe, points, cartogram, geometry
 │   └── ml/     splitters, cv_plot, residuals, autocorr
 ├── ml/         classification, regression, importance, learning
