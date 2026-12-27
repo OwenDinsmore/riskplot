@@ -21,6 +21,9 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Dynamic conditional correlation** (`riskplot.charts.dcc`) — DCC(1,1)-GARCH(1,1)
+  fits, point-in-time correlation paths, CCC likelihood-ratio test, EWMA/rolling
+  comparison, covariance and portfolio-volatility forecasts
 
 ### Geospatial (`riskplot.geo`)
 
@@ -106,11 +109,38 @@ fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
 
+### Dynamic conditional correlation (DCC-GARCH)
+
+How correlated are the assets today, and how wrong is a constant or rolling
+correlation?
+
+```python
+from riskplot.charts import dcc
+
+res = dcc.dcc_fit(returns, n_boot=99, seed=0)  # returns: DataFrame, rows = days
+res.a, res.b, res.half_life      # DCC parameters, correlation shock half-life
+res.ccc_test                     # LR vs constant correlation: chi2(2) p, bootstrap p
+res.correlations()               # one-step-ahead pairwise correlation paths
+print(res.to_markdown())
+
+pit = dcc.dcc_point_in_time(returns, min_train=500, refit_every=250)  # no parameter look-ahead
+dcc.compare_correlation_models(res, pit=pit, weights=w)  # DCC vs CCC/EWMA/rolling: loglik, QLIKE
+fc = res.forecast(horizon=10, weights=w)                 # covariance path, 10-day portfolio vol
+
+fig, axes = dcc.dcc_dashboard(res, pit=pit, weights=w)
+```
+
+Under constant correlation the DCC `a` sits on the boundary and `b` is
+unidentified, so the chi-square(2) p-value of the CCC test is conservative (in
+simulation it rejects about 1% of true CCC samples at a 5% level, and the LR is
+exactly zero almost half the time); pass `n_boot` for a parametric-bootstrap
+p-value.
+
 ## Package layout
 
 ```
 riskplot/
-├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution
+├── charts/     ridge, heatmap, waterfall, timeseries, network, surface, distribution, dcc
 ├── geo/        countries, choropleth, globe, points, cartogram, geometry
 │   └── ml/     splitters, cv_plot, residuals, autocorr
 ├── ml/         classification, regression, importance, learning
