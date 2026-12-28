@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.hedging`:** hedge ratios and hedge effectiveness.
+  - `hedge_ratio`: minimum-variance (OLS) hedge ratio with OLS or Newey-West
+    (HAC) standard errors for overlapping changes, confidence interval, test of
+    the naive h = 1 hedge and Ederington effectiveness; `hedge_ratio_from_moments`
+    closed form; `multi_hedge_ratio` for several instruments; `price_changes`.
+  - `rolling_hedge_ratio`: point-in-time rolling, expanding and EWMA ratios
+    applied one period ahead (no look-ahead), with out-of-sample effectiveness;
+    `compare_hedges` scores unhedged / naive / static / point-in-time rules on
+    the same periods.
+  - `variance_decomposition` (exact basis-risk + hedge-ratio-mismatch split),
+    `hedged_variance`, `hedge_effectiveness`, `basis_summary`.
+  - Hedge accounting tests: `dollar_offset_test` (period and cumulative,
+    80-125% corridor, materiality floor for the small-numbers problem) and
+    `regression_effectiveness_test` (slope, R² and F-test criteria).
+  - `optimal_contracts` with and without tailing (reproduces Hull's jet fuel
+    example).
+  - Plots: `hedge_scatter_plot`, `variance_curve_plot`,
+    `rolling_hedge_ratio_plot`, `dollar_offset_plot`, `effectiveness_plot`,
+    `hedging_dashboard`; example `examples/hedging_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
