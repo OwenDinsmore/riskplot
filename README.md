@@ -21,6 +21,9 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Longevity risk** (`riskplot.charts.longevity`) — Lee-Carter mortality fit,
+  mortality-index forecast fans, period/cohort life expectancy, annuity value
+  distribution vs the 20% longevity shock, forecast backtest
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +107,26 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+### Longevity risk (Lee-Carter)
+
+How fast is mortality improving, and what does it cost if annuitants live longer?
+
+```python
+from riskplot.charts import longevity as lv
+
+deaths, exposure = lv.mortality_from_long(hmd, "age", "year", "deaths", "exposure")
+lc = lv.lee_carter(deaths=deaths, exposure=exposure)   # SVD + k re-estimated to match deaths
+print(lc.to_markdown())                     # variance explained, k drift (SE), sigma
+lv.forecast_kappa(lc, horizon=30)           # random walk with drift, drift-error-aware SEs
+lv.life_expectancy_forecast(lc, age=65)     # simulated period e65 band
+lv.cohort_life_expectancy(lc, 65)
+res = lv.annuity_distribution(lc, age=65, rate=0.03, n_sims=5000)
+res.summary()                               # BE, 99.5% run-off capital vs 20% shock capital
+lv.backtest(deaths=deaths, exposure=exposure, holdout=10, age=65)   # vs frozen rates
+
+fig, axes = lv.longevity_dashboard(lc, age=65)   # k fan, residuals, e65, annuity distribution
 ```
 
 ## Package layout

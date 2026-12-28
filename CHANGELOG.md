@@ -5,6 +5,32 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.longevity`:** mortality and longevity risk with the
+  Lee-Carter model.
+  - Data: `mortality_from_long` (long table -> deaths/exposure age x year
+    tables) and `simulate_mortality` (Gompertz Lee-Carter population with
+    Poisson deaths and known parameters).
+  - `lee_carter` / `LeeCarter`: SVD fit with `sum b = 1`, `sum k = 0`,
+    second-stage re-estimation of `k_t` to reproduce observed deaths, Poisson
+    deviance residuals, `summary` / `to_markdown`.
+  - Forecasting: `forecast_kappa` (random walk with drift, SEs including drift
+    error), `simulate_kappa` (optional drift/volatility parameter
+    uncertainty), `projected_rates`.
+  - Life tables and annuities (constant force, open top age):
+    `life_expectancy`, `annuity_value`, `period_life_expectancy`,
+    `life_expectancy_forecast`, `cohort_rates`, `cohort_life_expectancy`.
+  - Capital: `annuity_distribution` (`AnnuityResult` with run-off 99.5%
+    capital) and `longevity_shock` (Solvency II style permanent 20% fall).
+  - `backtest`: holdout log-rate RMSE vs frozen latest rates and life
+    expectancy interval coverage.
+  - Plots: `parameter_plot`, `kappa_fan_plot`, `residual_heatmap`,
+    `life_expectancy_plot`, `annuity_distribution_plot`,
+    `longevity_dashboard`; example `examples/longevity_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
