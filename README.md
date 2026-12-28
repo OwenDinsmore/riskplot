@@ -21,6 +21,9 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Hedging** (`riskplot.charts.hedging`) — minimum-variance hedge ratios with
+  HAC errors, point-in-time rolling/EWMA ratios, basis-risk vs mismatch split,
+  contract sizing with tailing, dollar-offset and regression effectiveness tests
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +107,27 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+### Hedge ratios and effectiveness
+
+How many futures offset the exposure, how much risk does that remove, and does
+the hedge pass an effectiveness test?
+
+```python
+from riskplot.charts import hedging as hg
+
+ds = hg.price_changes(jet_fuel, horizon=5, overlapping=True)   # weekly changes
+df = hg.price_changes(heating_oil, horizon=5, overlapping=True)
+res = hg.hedge_ratio(ds, df, hac_lags=4)     # h* = rho sigma_S / sigma_F, Newey-West CI, test of h = 1
+print(res.to_markdown())
+hg.variance_decomposition(ds, df, h=1.0)     # basis risk sigma_S^2 (1 - rho^2) + mismatch sigma_F^2 (h - h*)^2
+hg.optimal_contracts(res.h, 2_000_000, 42_000, spot_price=1.94, futures_price=1.99, tailing=True)
+hg.compare_hedges(dS, dF, window=120)        # naive / static (look-ahead) / rolling / expanding / EWMA, out of sample
+hg.dollar_offset_test(item_pnl, hedge_pnl, materiality=10_000)   # 80-125% corridor
+hg.regression_effectiveness_test(item_pnl, hedge_pnl)            # slope in [-1.25, -0.8], R² >= 0.8
+
+fig, axes = hg.hedging_dashboard(dS, dF, window=120)
 ```
 
 ## Package layout
