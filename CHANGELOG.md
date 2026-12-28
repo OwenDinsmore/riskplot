@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.merton`:** structural (Merton 1974 / KMV) credit risk
+  from equity prices.
+  - `merton_equity` forward model (equity value and vol, risky debt, spread,
+    expected recovery, physical and risk-neutral DD/PD) and `solve_merton`
+    inversion of the two Merton equations (nested monotone Newton + Brent;
+    reproduces Hull's E=3/sigma_E=80%/D=10 example: V=12.40,
+    sigma_V=21.23%, PD 12.7%).
+  - `iterative_merton`: KMV / Vassalou-Xing iterative asset-vol and drift
+    estimation from an equity series with scalar or time-varying debt and
+    rates; `rolling_merton` point-in-time DD/PD history on a trailing window.
+  - `naive_dd` (Bharath-Shumway 2008), `kmv_default_point`,
+    `first_passage_pd` (Black-Cox flat barrier), `credit_spread_curve`.
+  - Plots: `asset_distribution_plot` (paths, horizon density, default point),
+    `dd_history_plot`, `spread_term_structure_plot`,
+    `pd_sensitivity_heatmap`, `merton_dashboard`; example
+    `examples/merton_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML

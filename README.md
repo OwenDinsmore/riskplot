@@ -21,6 +21,9 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Structural credit risk** (`riskplot.charts.merton`) — Merton/KMV asset
+  value and volatility from equity, distance to default and PD (point-in-time
+  rolling history), naive DD, first-passage PD, model credit spreads
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +108,24 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+### Structural credit risk (Merton / KMV)
+
+How far is a firm from default, judging from its equity price and its debt?
+
+```python
+from riskplot.charts import merton as mt
+
+res = mt.solve_merton(E=3.0, sigma_E=0.80, D=10.0, r=0.05, T=1)
+print(res.summary())  # V=12.4, sigma_V=21.2%, risk-neutral PD 12.7%, ~124bp
+
+# daily market cap + KMV default point -> point-in-time DD/PD history
+dp = mt.kmv_default_point(short_term_debt, long_term_debt)
+hist = mt.rolling_merton(market_cap, dp, r=0.04, window=252, step=21)
+fig, axes = mt.merton_dashboard(hist)
+```
+
+See `examples/merton_example.py`.
 
 ## Package layout
 
