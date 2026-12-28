@@ -21,6 +21,9 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Expected credit loss** (`riskplot.charts.ecl`) — IFRS 9 / CECL allowance
+  from migration-matrix PD curves, staging with reasons, weighted macro
+  scenarios, stage cliff and allowance roll-forward
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +107,31 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+### Expected credit loss (IFRS 9 / CECL)
+
+How big should the allowance be, which loans moved to stage 2 and why, how
+much do the macro scenarios add, and what changed since last quarter?
+
+```python
+from riskplot.charts import ecl
+
+curves = ecl.cumulative_pd_from_matrix(migration_matrix, horizon=30)   # grade x year
+res = ecl.portfolio_ecl(
+    loans,            # grade, origination_grade, balance, term, rate, lgd, days_past_due
+    curves,
+    standard="ifrs9", # or "cecl" (lifetime for every loan)
+    scenarios={
+        "upside": {"weight": 0.25, "z": [1.0, 0.5]},
+        "base": {"weight": 0.50, "z": None},
+        "downside": {"weight": 0.25, "z": [-2.0, -1.0], "lgd_multiplier": 1.15},
+    },
+)
+print(res.to_markdown())           # exposure / ECL / coverage by stage, scenario ECLs
+ecl.cliff_effect(res)              # all 12-month vs booked vs all lifetime
+mv = ecl.ecl_movement(last_quarter, res)   # roll-forward that reconciles exactly
+fig, axes = ecl.ecl_dashboard(res, curves=curves, movement=mv)
 ```
 
 ## Package layout

@@ -5,6 +5,33 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.ecl`:** expected credit loss (IFRS 9 / CECL) provisioning.
+  - PD term structures: `cumulative_pd_from_matrix` (Markov chain with an
+    absorbing default state), `constant_hazard_curve`, `marginal_pd`
+    (fractional terms pro-rated, flat-hazard extrapolation) and
+    `conditional_curve` (Vasicek point-in-time adjustment for a macro factor
+    path, reverting to the through-the-cycle hazard; averages back to the input
+    PD over the factor).
+  - `ead_schedule` (annuity / linear / bullet amortisation plus CCF x undrawn)
+    and `lifetime_ecl` (marginal PD x LGD x EAD discounted at the EIR, 12-month
+    and lifetime).
+  - `stage_allocation`: IFRS 9 staging with reasons — 90 dpd / default =
+    stage 3; 30 dpd backstop, relative *and* absolute lifetime-PD increase,
+    notch downgrade, watch-list = stage 2; optional low-credit-risk exemption.
+  - `portfolio_ecl`: per-loan stage and booked allowance (IFRS 9 or CECL,
+    discounted or not), probability-weighted macro scenarios with LGD
+    multipliers and the non-linearity gap, by-stage exposure/ECL/coverage;
+    `cliff_effect` (all 12-month vs booked vs all lifetime) and `ecl_movement`
+    (originations, derecognitions, stage transfers, remeasurement — reconciles
+    exactly).
+  - Plots: `pd_term_structure_plot`, `stage_summary_plot`,
+    `scenario_ecl_plot`, `ecl_movement_plot`, `ecl_profile_plot`,
+    `ecl_dashboard`; example `examples/ecl_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
