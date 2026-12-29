@@ -21,6 +21,10 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Portfolio insurance** (`riskplot.charts.cppi`) — point-in-time CPPI/TIPP
+  backtests with floor breaches and gap losses, lognormal vs observed gap
+  risk by multiplier, bootstrap multiplier sweeps against buy-and-hold and
+  constant mix, and the convex CPPI payoff
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +109,22 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+Portfolio insurance (exposure for period *t* uses wealth and floor known at
+the start of *t* only):
+
+```python
+from riskplot.charts import cppi as cp
+
+bt = cp.cppi_backtest(daily_returns, multiplier=4, floor=0.8, tipp=0.85)
+bt.attrs["summary"]                        # CPPI vs buy-and-hold, breaches, gap loss
+cp.gap_risk([3, 5, 10], sigma=0.2)         # lognormal P(one-day fall > 1/m)
+cp.empirical_gap_frequency(daily_returns, [3, 5, 10])
+cp.multiplier_sweep(daily_returns, floor=0.8)  # 1y bootstrap outcomes by m
+fig = cp.cppi_dashboard(daily_returns)
+```
+
+See `examples/cppi_example.py`.
 
 ## Package layout
 

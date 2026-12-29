@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.cppi`:** portfolio insurance (CPPI / TIPP).
+  `cppi_backtest` (point-in-time exposure `min(m * cushion, cap * V)` set
+  from start-of-period wealth, floor accruing at the safe rate, TIPP ratchet
+  to a fraction of peak wealth, rebalancing band, proportional costs; records
+  each floor breach, its gap loss and cash lock-in, with a CPPI vs
+  buy-and-hold summary), `gap_risk` (lognormal per-rebalance and horizon
+  probability of a fall larger than `1/m`), `empirical_gap_frequency`
+  (observed gap counts with Clopper-Pearson intervals and the largest
+  multiplier the worst period survives), `multiplier_sweep` (block-bootstrap
+  terminal wealth, floor breach and shortfall by multiplier vs buy-and-hold
+  and a matched-exposure constant mix), `cppi_payoff` (continuous-time
+  convex payoff), four plots and `cppi_dashboard`; example in
+  `examples/cppi_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
