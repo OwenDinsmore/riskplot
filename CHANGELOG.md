@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.voltarget`:** volatility targeting. `vol_forecast`
+  (point-in-time EWMA / rolling zero-mean vol with execution lag),
+  `vol_target` (leverage cap/floor, relative no-trade band, proportional
+  costs, turnover and cap-binding share), `bias_statistic` (kurtosis-robust
+  CI), `tracking_table` (realised vol by year or block, vol of vol, share of
+  rolling windows in the target band), `compare_scaling` (risk/tail table
+  incl. an ex-post risk-matched row, paired block-bootstrap Sharpe difference,
+  Moreira-Muir spanning alpha with Newey-West t-stat), `target_sweep`, five
+  plots and `voltarget_dashboard`; example in `examples/voltarget_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML

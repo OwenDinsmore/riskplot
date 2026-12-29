@@ -21,6 +21,10 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Volatility targeting** (`riskplot.charts.voltarget`) — point-in-time
+  EWMA/rolling risk scaling with leverage cap, no-trade band and costs;
+  forecast bias statistic, vol tracking by year, Sharpe-difference bootstrap,
+  Moreira-Muir spanning alpha, half-life sweep and a dashboard
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +109,22 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+Volatility targeting (no look-ahead: the forecast for day *t* uses returns up
+to *t-1* only):
+
+```python
+from riskplot.charts import voltarget as vt
+
+res = vt.vol_target(daily_returns, target_vol=0.10, halflife=20,
+                    max_leverage=3, band=0.1, cost_bps=5)
+vt.bias_statistic(res)        # std(r / forecast): 1 = unbiased, with robust CI
+vt.tracking_table(res)        # realised vol per year, vol of vol, share in band
+vt.compare_scaling(res)       # Sharpe diff (block bootstrap), spanning alpha
+fig = vt.voltarget_dashboard(res, sweep=vt.target_sweep(daily_returns))
+```
+
+See `examples/voltarget_example.py`.
 
 ## Package layout
 
