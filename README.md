@@ -21,6 +21,9 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Mean-CVaR optimisation** (`riskplot.charts.cvaropt`) — Rockafellar-Uryasev
+  minimum-CVaR portfolios, mean-CVaR vs mean-variance frontiers, point-in-time
+  rolling backtests with bootstrap CVaR tests, bootstrap weight stability
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +107,26 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+### Mean-CVaR portfolio optimisation
+
+Minimise the expected loss in the worst 1 - alpha of scenarios instead of the
+variance, so fat-left-tail assets (short volatility, credit carry) are
+penalised even when their volatility is low.
+
+```python
+from riskplot.charts import cvaropt as co
+
+mc = co.min_cvar_portfolio(returns, alpha=0.975, upper=0.6)   # Rockafellar-Uryasev LP (HiGHS)
+mv = co.min_variance_portfolio(returns, alpha=0.975, upper=0.6)
+print(co.compare_portfolios(returns, {"min_cvar": mc, "min_variance": mv}, alpha=0.975))
+front = co.cvar_frontier(returns, alpha=0.975, upper=0.6)    # both frontiers + CVaR gap
+bt = co.backtest_cvar(returns, window=500, step=21, alpha=0.975)  # weights from trailing data only
+print(bt.to_markdown())        # realised vs estimated CVaR, block-bootstrap CVaR difference tests
+st = co.weight_stability(returns, alpha=0.975, n_boot=200)   # bootstrap weight ranges
+
+fig, axes = co.cvaropt_dashboard(returns, alpha=0.975, window=500)
 ```
 
 ## Package layout

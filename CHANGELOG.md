@@ -5,6 +5,29 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.cvaropt`:** mean-CVaR portfolio optimisation.
+  - `historical_var_cvar`: scenario VaR / CVaR with the exact fractional-tail
+    (Acerbi-Tasche) definition, equal to the Rockafellar-Uryasev objective.
+  - `min_cvar_portfolio`: Rockafellar-Uryasev linear programme (sparse, HiGHS)
+    with per-asset bounds (long-short allowed), budget and return target;
+    `min_variance_portfolio` (bounded SLSQP benchmark), `max_return_portfolio`.
+  - `cvar_frontier`: mean-CVaR frontier plus the mean-variance frontier in CVaR
+    space with the CVaR gap at each target; `compare_portfolios` scorecard
+    (mean, vol, VaR, CVaR, skew, worst loss).
+  - `backtest_cvar`: point-in-time rolling re-optimisation (weights from the
+    trailing window only), realised vs in-sample CVaR (optimism), drawdown,
+    turnover, and paired moving-block bootstrap CIs / p-values for realised
+    CVaR differences; custom strategies accepted.
+  - `weight_stability`: block-bootstrap weight ranges, holding frequencies and
+    the full-sample CVaR penalty of resampled optima.
+  - Plots: `frontier_plot`, `frontier_weights_plot`, `loss_distribution_plot`,
+    `backtest_plot`, `weight_stability_plot`, `cvaropt_dashboard`; example
+    `examples/cvaropt_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
