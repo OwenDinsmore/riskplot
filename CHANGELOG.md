@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.kelly`:** Kelly / growth-optimal sizing. `kelly_bet`
+  (closed-form discrete bets), `kelly_fraction` (exact maximiser of sample
+  log growth inside the no-ruin bounds, Gaussian `mu / sigma^2`,
+  moving-block bootstrap CI and P(f* < 0)), `growth_curve`, `multi_kelly`
+  (SLSQP growth-optimal weights with long-only / gross caps vs
+  `Sigma^-1 mu`), `estimation_adjusted` (expected growth of betting a
+  multiple of the *estimated* Kelly and the optimal multiple
+  `S^2 / (S^2 + 1/n)`), `prob_ever_below` (Thorp's `x^(2/c - 1)`),
+  `simulate_wealth` (bootstrap terminal wealth, drawdown, floor and ruin
+  probabilities by Kelly multiple), `rolling_kelly` (point-in-time leverage
+  with shrinkage, caps and costs vs buy-and-hold and a look-ahead full-sample
+  Kelly), four plots and `kelly_dashboard`; example in
+  `examples/kelly_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML

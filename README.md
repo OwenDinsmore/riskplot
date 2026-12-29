@@ -21,6 +21,11 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Kelly sizing** (`riskplot.charts.kelly`) — exact empirical and Gaussian
+  growth-optimal fractions with bootstrap CIs, multi-asset Kelly weights,
+  estimation-error-adjusted Kelly multiple, fractional-Kelly drawdown
+  probabilities, bootstrap wealth fans and a point-in-time rolling Kelly
+  backtest
 
 ### Geospatial (`riskplot.geo`)
 
@@ -105,6 +110,22 @@ data = pd.DataFrame({
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
 ```
+
+Kelly sizing (the rolling rule sizes return *t* from data up to *t-1* only):
+
+```python
+from riskplot.charts import kelly as kl
+
+kl.kelly_bet(0.6, 1.0)                  # f* = 0.2 for a 60% even-money bet
+res = kl.kelly_fraction(daily_returns)  # empirical f*, Gaussian mu/sigma^2, CI
+kl.estimation_adjusted(daily_returns)   # c* = S^2 / (S^2 + 1/n) of Kelly to bet
+kl.prob_ever_below(0.5, 0.5)            # half Kelly: P(wealth ever halves) = 12.5%
+kl.simulate_wealth(daily_returns)       # 1y bootstrap outcomes per Kelly multiple
+roll = kl.rolling_kelly(daily_returns, window=500, fraction=0.5, shrink=True)
+fig = kl.kelly_dashboard(daily_returns)
+```
+
+See `examples/kelly_example.py`.
 
 ## Package layout
 
