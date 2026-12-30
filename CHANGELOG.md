@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.shortrate`:** one-factor short-rate models.
+  `fit_vasicek` (exact AR(1) MLE, delta-method SEs), `fit_cir` (exact
+  non-central chi-square MLE, Hessian SEs, Feller ratio), `fit_random_walk`
+  and `compare_models` (log-likelihood / AIC / BIC / Akaike weights);
+  closed-form `zero_coupon_price` / `yield_curve` (optional market price of
+  risk), `conditional_moments`, exact `prob_negative`, exact-transition
+  `simulate_paths` and `rate_fan`; `HullWhite` reproducing an initial zero
+  curve; point-in-time `forecast_backtest` vs a random walk with a
+  Newey-West Diebold-Mariano test; fan, curve, backtest plots and a
+  dashboard.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
