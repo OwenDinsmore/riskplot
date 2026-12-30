@@ -21,6 +21,11 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Short-rate models** (`riskplot.charts.shortrate`) — Vasicek (exact AR(1)
+  MLE) and CIR (non-central chi-square MLE) fits with standard errors, Feller
+  check, AIC comparison vs a random walk, closed-form zero-coupon prices and
+  yield curves, P(r < 0), exact-transition rate fans, Hull-White fitted to an
+  initial curve, and a point-in-time forecast backtest vs a random walk
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +109,19 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+Short-rate models from a monthly rate history (see
+`examples/shortrate_example.py`):
+
+```python
+from riskplot.charts import shortrate as sr
+
+table = sr.compare_models(rates)          # random walk / Vasicek / CIR by AIC
+cir = sr.fit_cir(rates)                   # params, se, ci, feller_ratio
+curve = sr.yield_curve(cir, [1, 5, 10, 30])
+bt = sr.forecast_backtest(rates, horizon=12, models=("vasicek", "cir"))
+fig = sr.shortrate_dashboard(rates)
 ```
 
 ## Package layout
