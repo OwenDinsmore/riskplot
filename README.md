@@ -21,6 +21,11 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Withdrawal / sequence-of-returns risk** (`riskplot.charts.withdrawal`) —
+  fixed, percent, guardrail and floor-ceiling spending rules, exact
+  sustainable withdrawal rate per path, historical start-date cohorts,
+  bootstrap success curves with safe withdrawal rates, return-order
+  comparisons and a closed-form GBM ruin probability
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +109,21 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+Withdrawal risk (annual *real* returns; spending rules only use wealth known
+at the start of each year):
+
+```python
+from riskplot.charts import withdrawal as wd
+
+wd.max_sustainable_rate(real_returns[:30])     # SAFEMAX of one 30-year cohort
+co = wd.historical_cohorts(real_returns, horizon=30, rule=0.04)
+wd.cohort_summary(co)                          # survival share, worst start
+res = wd.success_curve(real_returns, horizon=30, block=5)
+res["swr"]                                     # safe rate at 90% / 95%
+wd.ruin_probability(0.04, mu=0.05, sigma=0.15) # perpetual GBM ruin probability
+fig = wd.withdrawal_dashboard(real_returns)
 ```
 
 ## Package layout

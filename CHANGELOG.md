@@ -5,6 +5,23 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.withdrawal`:** sequence-of-returns / withdrawal risk.
+  Spending rules `fixed_real`, `percent_of_portfolio`, `guardrails`
+  (Guyton-Klinger style) and `floor_ceiling`; `run_withdrawals` (start-of-period
+  withdrawals, shortfalls, depletion period); `max_sustainable_rate` (exact
+  per-path SAFEMAX `1 / sum_t prod_{s<t} 1/(1+r_s)`); `historical_cohorts` and
+  `cohort_summary` (start-date windows, first- vs last-decade rank
+  correlations); `bootstrap_paths` and `success_curve` (moving-block bootstrap,
+  Wilson CIs, safe withdrawal rate at each confidence); `sequence_risk`
+  (original / reversed / worst-first / best-first orders, permutation
+  distribution, wealth-at-risk profile); `compare_rules`; `ruin_probability`
+  (closed-form perpetual ruin under GBM); `to_real`; four plots and
+  `withdrawal_dashboard`; example in `examples/withdrawal_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
