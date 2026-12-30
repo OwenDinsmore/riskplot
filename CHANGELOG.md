@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.rebalancing`:** rebalancing policy risk for a target
+  mix. `Policy` (buy-and-hold, every-k, calendar, absolute/relative band,
+  calendar + band, partial `fraction`), point-in-time `backtest_rebalancing`
+  with proportional costs, `compare_policies`, `band_frontier`,
+  `diversification_return` (with the variance approximation) and
+  `policy_bootstrap`; drift, comparison, frontier plots and a dashboard.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML

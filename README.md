@@ -21,6 +21,10 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Rebalancing policy risk** (`riskplot.charts.rebalancing`) — point-in-time
+  calendar/band/partial rebalancing backtests with costs, drift, turnover and
+  tracking error vs constant mix, band-width frontier, diversification return
+  and a block-bootstrap of policy growth gaps
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +108,17 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+Rebalancing rules for a target mix (see `examples/rebalancing_example.py`):
+
+```python
+from riskplot.charts import rebalancing as rb
+
+target = [0.6, 0.4]  # columns of a daily returns DataFrame `rets`
+table = rb.compare_policies(rets, target, cost_bps=10)  # growth, TE, turnover
+frontier = rb.band_frontier(rets, target, bands=[0.01, 0.03, 0.05, 0.1])
+fig = rb.rebalancing_dashboard(rets, target, cost_bps=10)
 ```
 
 ## Package layout
