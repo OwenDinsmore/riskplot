@@ -21,6 +21,11 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Surplus / asset-liability risk** (`riskplot.charts.surplus`) — liability
+  PV, duration and period returns from rates, surplus volatility with an exact
+  Euler split into assets and unhedged liabilities, minimum-surplus-risk
+  (liability-hedging) portfolios, the Sharpe-Tint surplus frontier vs the
+  asset-only frontier, and closed-form / Monte Carlo funding-ratio shortfall
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +109,20 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+Surplus risk (returns per year; ``F`` is the funding ratio assets / liabilities):
+
+```python
+from riskplot.charts import surplus as sp
+
+sp.liability_pv(benefits, years, 0.045)          # PV, durations, convexity, DV01
+r = sp.surplus_risk(w, cov, liab_cov, liab_var, funding_ratio=0.9, names=names)
+r["surplus_vol"], r["contributions"]             # contributions sum to surplus vol
+sp.liability_hedging_portfolio(cov, liab_cov, liab_var, 0.9, long_only=True)
+fr = sp.surplus_frontier(mu, cov, liab_mu, liab_cov, liab_var, 0.9, long_only=True)
+sp.funding_ratio_shortfall(0.9, 0.8, 5, mu_a, sigma_a, mu_l, sigma_l, rho)
+fig = sp.surplus_dashboard(mu, cov, liab_mu, liab_cov, liab_var, w, 0.9, names=names)
 ```
 
 ## Package layout
