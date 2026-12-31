@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.surplus`:** asset-liability (surplus) risk. Liability PV,
+  Macaulay/modified duration, convexity and DV01 on a flat rate or zero curve;
+  liability total returns along a rate history; rate hedge ratio; surplus
+  volatility ``Var(R_A - R_L / F)`` with an exact Euler decomposition into
+  asset and liability contributions; minimum-surplus-variance portfolios
+  (closed form or long-only); Sharpe-Tint surplus efficient frontier next to
+  the asset-only frontier; lognormal funding-ratio shortfall probability and a
+  Monte Carlo funding-ratio simulator with contributions, first passage and
+  surplus at risk; realised funding-ratio history. Contribution, frontier and
+  funding-fan plots plus a dashboard; `examples/surplus_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
