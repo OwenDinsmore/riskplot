@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.ruin`:** insurance ruin theory for the Cramér-Lundberg
+  surplus process. Severity laws (`exponential`, `gamma`, `lognormal`,
+  `pareto`, `empirical`) with exact limited expected values;
+  `ruin_probability` (Pollaczek-Khinchine via up/down-rounded Panjer
+  recursions, a guaranteed lower/upper bracket), `adjustment_coefficient`,
+  `ruin_table` (Lundberg bound, Cramér-Lundberg and subexponential
+  approximations), `finite_time_ruin` / `simulate_ruin` (Monte Carlo with
+  Wilson intervals, ruin times, deficits), `capital_for_target`,
+  `loading_for_target`, `ruin_surface`, `bootstrap_ruin` (fixed loading or
+  fixed money premium), and `ruin_curve_plot`, `surplus_paths_plot`,
+  `finite_time_plot`, `capital_plot`, `ruin_dashboard`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
