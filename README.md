@@ -21,6 +21,12 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Insurance ruin theory** (`riskplot.charts.ruin`) — Cramér-Lundberg
+  surplus model: guaranteed Pollaczek-Khinchine ruin-probability bracket for
+  any claim law (exponential, gamma, lognormal, Pareto, empirical), Lundberg
+  coefficient and bounds, heavy-tail approximation, Monte Carlo finite-horizon
+  ruin, capital and loading for a target ruin probability, bootstrap
+  parameter risk
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +110,19 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+Ruin theory (claims arrive at rate `lam`, premiums `c = (1 + theta) * lam * mean`):
+
+```python
+from riskplot.charts import ruin
+
+sev = ruin.pareto(alpha=2.5, scale=3.0)          # or exponential/gamma/lognormal/empirical(claims)
+ruin.ruin_table([0, 25, 50], 0.2, sev)           # psi(u) bracket + Lundberg / heavy-tail approximations
+ruin.capital_for_target(0.01, 0.2, sev)          # capital for a 1% ruin probability
+ruin.finite_time_ruin([0, 25], 0.2, sev, T=[10, 100])
+ruin.bootstrap_ruin(claims, u=25.0, premium=2.4) # parameter risk from a claims sample
+fig = ruin.ruin_dashboard(0.2, sev, u=25.0)
 ```
 
 ## Package layout
