@@ -21,6 +21,12 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Futures term-structure risk** (`riskplot.charts.futurescurve`) —
+  constant-maturity curves, annualised carry with contango/backwardation
+  states, rolled returns split exactly into curve move and roll-down (with
+  Newey-West t-stats), Samuelson-effect vol-by-maturity fits, curve PCA and
+  calendar-spread / min-variance hedge VaR-ES, plus a Schwartz one-factor
+  simulator
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +110,22 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+Futures term-structure risk from a long panel of settlements
+(``date, expiry, price``):
+
+```python
+from riskplot.charts import futurescurve as FC
+
+FC.carry(panel, min_days=5)                 # F1/F2 roll yield, contango/backwardation
+rolled = FC.rolled_returns(panel, roll_days=5)
+FC.decomposition_summary(rolled)            # curve move vs roll-down, NW t-stats
+FC.samuelson(panel)["fit"]                  # sigma(tau) = s_inf + (s0 - s_inf) e^{-k tau}
+cm = FC.constant_maturity(panel, (1 / 12, 0.25, 0.5, 1.0))
+FC.curve_pca(cm.dropna())                   # level / slope / curvature
+FC.spread_risk(cm, 1 / 12, 1.0)             # outright vs spread vs hedged VaR/ES
+fig = FC.futures_dashboard(panel)
 ```
 
 ## Package layout
