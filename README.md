@@ -21,6 +21,11 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Mortgage prepayment risk** (`riskplot.charts.prepayment`) — pool cash
+  flows under CPR/SMM/PSA speeds, average life and static duration, a
+  refinancing S-curve, effective duration and negative convexity with
+  rate-dependent prepayments, MBS vs no-prepay price curves, and speeds / S-curve
+  fits estimated from observed pool balances
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +109,19 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+Mortgage prepayment risk (rates annual, time in months, prices per 100):
+
+```python
+from riskplot.charts import prepayment as pp
+
+cf = pp.pool_cashflows(100e6, 0.065, 357, psa=150, pass_through_rate=0.06, age=3)
+pp.pool_analytics(cf, yield_=0.06)               # price, WAL, duration, convexity
+pp.effective_duration(100e6, 0.065, 357, 0.06, 0.06, pass_through_rate=0.06)
+pp.empirical_smm(begin_bal, end_bal, note_rate, remaining_term)  # observed CPR
+fit = pp.fit_refi_curve(incentive, observed_cpr, weights=balances)
+fig = pp.prepayment_dashboard(100e6, 0.065, 357, 0.06, 0.06, pass_through_rate=0.06)
 ```
 
 ## Package layout

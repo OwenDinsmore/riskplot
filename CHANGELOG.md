@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.prepayment`:** mortgage prepayment risk. CPR/SMM
+  conversion and PSA benchmark speeds; level-payment pool cash flows
+  (scheduled principal, prepayments, pass-through interest, servicing strip)
+  under any speed vector; price/yield, weighted average life, static duration,
+  convexity and DV01; a logistic refinancing S-curve with seasoning; effective
+  duration and convexity with rate-dependent prepayments next to the static
+  and no-prepay durations; MBS vs non-callable price-rate profile with the
+  prepayment cost; observed SMM/CPR from pool balance histories with Wilson
+  intervals from loan counts; weighted S-curve fits with standard errors.
+  Cash-flow, price-rate and S-curve plots plus a dashboard;
+  `examples/prepayment_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
