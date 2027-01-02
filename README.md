@@ -21,6 +21,10 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Realized volatility** (`riskplot.charts.realizedvol`) — RV, bipower,
+  MedRV and semivariances from intraday prices, BNS daily and Lee-Mykland
+  intraday jump tests, volatility signature, and HAR / HAR-CJ / HAR-RS / HARQ
+  forecasts backtested point in time with QLIKE and Diebold-Mariano tests
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +108,18 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+Realized volatility from intraday prices (a ``Series`` with a
+``DatetimeIndex``):
+
+```python
+from riskplot.charts import realizedvol as RV
+
+m = RV.daily_measures(RV.intraday_returns(prices))  # RV, BV, jump test per day
+RV.jump_summary(m)                                  # jump days, jump share of variance
+fc = RV.forecast_backtest(m, horizon=1)             # point-in-time HAR family
+RV.evaluate_forecasts(fc)                           # QLIKE/MSE, DM vs HAR, MZ tests
 ```
 
 ## Package layout
