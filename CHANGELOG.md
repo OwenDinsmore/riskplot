@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.realizedvol`:** realized volatility from intraday prices.
+  Within-day log returns; daily RV, bipower variation, MedRV, tripower and
+  realized quarticity, positive/negative semivariances; BNS ratio jump test
+  (Huang-Tauchen, max-adjusted TQ) splitting RV into continuous and jump
+  parts, jump summary with Wilson CI; Lee-Mykland bar-level jump flags with
+  Gumbel critical values; subsampled volatility signature. HAR, HAR-CJ,
+  HAR-RS and HARQ designs (levels or logs, h-day targets), OLS with
+  Newey-West SEs, point-in-time rolling/expanding backtest (only targets known
+  at the origin, clip or mean insanity filter, log bias correction), MSE and
+  QLIKE losses with HLN-corrected Diebold-Mariano tests and Mincer-Zarnowitz
+  Wald tests. Stochastic-vol + jump + noise and exact-HAR simulators; measures,
+  signature, forecast and loss plots plus a dashboard;
+  `examples/realizedvol_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
