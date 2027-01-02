@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.futurescurve`:** futures term-structure risk from a long
+  (date, expiry, price) panel. Constant-maturity curves interpolated in log
+  price; annualised roll yield between listed contracts with
+  contango/backwardation state; implied net convenience yield; rolled-position
+  returns (rank-th contract, roll N days before expiry) split exactly into a
+  fixed-maturity curve move and roll-down, with Newey-West t-stat summary;
+  Samuelson effect (vol by maturity bucket with chi-square CIs, weighted
+  exponential-decay fit with SEs, WLS test that vol falls with maturity);
+  curve PCA with sign-fixed level/slope/curvature loadings; outright vs
+  calendar spread vs min-variance hedge vol/VaR/ES; Schwartz (1997)
+  one-factor simulator with closed-form futures. Term-structure, carry,
+  decomposition, Samuelson and PCA plots plus a dashboard;
+  `examples/futurescurve_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
