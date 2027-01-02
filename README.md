@@ -21,6 +21,12 @@ depends on them.
 - **Waterfall charts** — risk attribution and P&L decomposition
 - **Time series** — VaR tracking and drawdown analysis
 - **Distributions, network, and surface plots**
+- **Option-implied risk-neutral densities** (`riskplot.charts.rnd`) —
+  no-arbitrage quote screen, raw Breeden-Litzenberger and smoothed-smile
+  densities with power-law tails that carry the exact probability beyond the
+  quotes, two-lognormal mixtures, Bakshi-Kapadia-Madan model-free
+  skew/kurtosis, risk-neutral crash probabilities vs lognormal, quantiles,
+  and a PIT (KS/Berkowitz) backtest of densities against outcomes
 
 ### Geospatial (`riskplot.geo`)
 
@@ -104,6 +110,23 @@ data = pd.DataFrame({
 
 fig, ax = rp.ridge_plot(data, "category", "returns")
 fig, ax = rp.correlation_heatmap(pd.DataFrame(np.random.rand(5, 5)))
+```
+
+Risk-neutral density from one expiry's option quotes (``T`` in years):
+
+```python
+from riskplot.charts import rnd as R
+
+curve = R.otm_calls(strikes, fwd, disc, calls=calls, puts=puts)  # OTM side
+R.quote_screen(curve.strike, curve.call, fwd, disc)    # bounds/slope/butterfly
+d = R.smoothed_density(curve.strike, curve.call, spot, T, r, q)
+d["tail_mass"], d["martingale_error"]                  # beyond-quote mass, E[S]/F-1
+R.tail_probabilities(d)                                # P(-20%) market vs lognormal
+R.density_moments(d, truncate="quoted")                # skew/kurtosis inside quotes
+R.bkm_moments(strikes, spot, T, r, calls=calls, puts=puts)
+mix = R.lognormal_mixture(curve.strike, curve.call, spot, T, r, q)
+R.pit_evaluation(list_of_densities, realised_prices)   # calibration backtest
+fig = R.rnd_dashboard(curve.strike, curve.call, spot, T, r, q)
 ```
 
 ## Package layout

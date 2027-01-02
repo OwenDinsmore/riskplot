@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`riskplot.charts.rnd`:** option-implied risk-neutral densities. Black
+  pricing and a vectorised implied-vol solver; OTM call curve from calls and
+  puts via parity; static no-arbitrage quote screen (bounds, monotone,
+  slope, butterfly) with reasons; raw Breeden-Litzenberger density on uneven
+  strikes; smoothed density from a smoothing spline in log-moneyness with
+  power-law tails matched to the edge density and to the exact beyond-quote
+  probability from the call slope (no smile extrapolation, so no negative
+  density from flat wings); two-lognormal mixture with the forward imposed
+  exactly; moments (optionally inside the quoted range) and
+  Bakshi-Kapadia-Madan model-free variance/skew/kurtosis; risk-neutral tail
+  probabilities vs lognormal and quantiles; PIT backtest (KS, Berkowitz LR,
+  tail coverage with Wilson CI). Smile, density, tail and PIT plots plus a
+  dashboard; `examples/rnd_example.py`.
+
 ## [0.5.0] - 2026-07-14
 
 Implements the Phase 2 and Phase 3 roadmap: the general and geospatial ML
